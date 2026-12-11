@@ -1,7 +1,8 @@
 #!/usr/bin/bash -l
 # Collect what ConvInstallerPy's machine detection will read, on one node.
-# The outputs become recorded test inputs (tests/fixtures/machines/), so the
-# detection is tested on real machines without running on them.
+# Its output is read by "convinstaller detect --from <output>", and recorded
+# outputs (tests/fixtures/machines/) are the inputs of the detection tests.
+# Run it on the host, never in a container (a container shows its own OS).
 #
 # Read-only: loads no module, builds nothing, prints no environment dump
 # (only the few variables named below). Check the output before sharing it:
@@ -50,6 +51,7 @@ run rocm_smi        "rocm-smi --showproductname"
 run rocm_version    "cat /opt/rocm/.info/version"
 run nvcc            "nvcc --version"
 run hipcc           "hipcc --version"
+run rocprim_cmake   "ls -d /opt/rocm/lib/cmake/rocprim"
 
 ## Compilers
 for c in gcc g++ gfortran icx icpx ifx nvc nvc++ nvfortran cc CC ftn; do

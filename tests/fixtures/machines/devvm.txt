@@ -1,0 +1,339 @@
+# collect_machine_info.sh, started Fri Dec 11 11:22:40 CET 2026
+
+===== os_release
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+[exit 0]
+
+===== uname
+$ uname -srm
+Linux 6.8.0-151-generic x86_64
+[exit 0]
+
+===== lscpu
+$ lscpu
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           40 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Vendor ID:                               GenuineIntel
+Model name:                              Intel Xeon Processor (Skylake, IBRS)
+CPU family:                              6
+Model:                                   85
+Thread(s) per core:                      1
+Core(s) per socket:                      1
+Socket(s):                               2
+Stepping:                                4
+BogoMIPS:                                5985.94
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault pti ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat vnmi umip pku ospke md_clear arch_capabilities
+Virtualization:                          VT-x
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               64 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                8 MiB (2 instances)
+L3 cache:                                32 MiB (2 instances)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0,1
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Mitigation; PTE Inversion; VMX flush not necessary, SMT disabled
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Vmscape:                   Not affected
+[exit 0]
+
+===== cpu_flags
+$ grep -m1 '^flags' /proc/cpuinfo
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology cpuid tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault pti ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat vnmi umip pku ospke md_clear arch_capabilities
+[exit 0]
+
+===== nproc
+$ nproc
+2
+[exit 0]
+
+===== memory
+$ free -g
+               total        used        free      shared  buff/cache   available
+Mem:               7           2           0           0           5           5
+Swap:              0           0           0
+[exit 0]
+
+===== nvidia_smi_query
+$ nvidia-smi --query-gpu=name,compute_cap,driver_version,memory.total --format=csv
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+[exit 9]
+
+===== nvidia_smi
+$ nvidia-smi
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+[exit 9]
+
+===== rocminfo_gfx
+$ rocminfo | grep -E 'Marketing Name|Name: +gfx'
+bash: line 1: rocminfo: command not found
+[exit 1]
+
+===== rocm_smi
+$ rocm-smi --showproductname
+bash: line 1: rocm-smi: command not found
+[exit 127]
+
+===== rocm_version
+$ cat /opt/rocm/.info/version
+cat: /opt/rocm/.info/version: No such file or directory
+[exit 1]
+
+===== nvcc
+$ nvcc --version
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2023 NVIDIA Corporation
+Built on Fri_Jan__6_16:45:21_PST_2023
+Cuda compilation tools, release 12.0, V12.0.140
+Build cuda_12.0.r12.0/compiler.32267302_0
+[exit 0]
+
+===== hipcc
+$ hipcc --version
+bash: line 1: hipcc: command not found
+[exit 127]
+
+===== rocprim_cmake
+$ ls -d /opt/rocm/lib/cmake/rocprim
+ls: cannot access '/opt/rocm/lib/cmake/rocprim': No such file or directory
+[exit 2]
+
+===== compiler_gcc
+$ command -v gcc && gcc --version | head -n 3
+/usr/bin/gcc
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+[exit 0]
+
+===== compiler_g++
+$ command -v g++ && g++ --version | head -n 3
+/usr/bin/g++
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+[exit 0]
+
+===== compiler_gfortran
+$ command -v gfortran && gfortran --version | head -n 3
+[exit 1]
+
+===== compiler_icx
+$ command -v icx && icx --version | head -n 3
+[exit 1]
+
+===== compiler_icpx
+$ command -v icpx && icpx --version | head -n 3
+[exit 1]
+
+===== compiler_ifx
+$ command -v ifx && ifx --version | head -n 3
+[exit 1]
+
+===== compiler_nvc
+$ command -v nvc && nvc --version | head -n 3
+[exit 1]
+
+===== compiler_nvc++
+$ command -v nvc++ && nvc++ --version | head -n 3
+[exit 1]
+
+===== compiler_nvfortran
+$ command -v nvfortran && nvfortran --version | head -n 3
+[exit 1]
+
+===== compiler_cc
+$ command -v cc && cc --version | head -n 3
+/usr/bin/cc
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+[exit 0]
+
+===== compiler_CC
+$ command -v CC && CC --version | head -n 3
+[exit 1]
+
+===== compiler_ftn
+$ command -v ftn && ftn --version | head -n 3
+[exit 1]
+
+===== mpicc_show
+$ command -v mpicc && mpicc -show
+[exit 1]
+
+===== mpicc_showme
+$ mpicc --showme
+bash: line 1: mpicc: command not found
+[exit 127]
+
+===== mpirun_version
+$ command -v mpirun && mpirun --version | head -n 5
+[exit 1]
+
+===== mpichversion
+$ mpichversion
+bash: line 1: mpichversion: command not found
+[exit 127]
+
+===== ompi_info
+$ ompi_info --version
+bash: line 1: ompi_info: command not found
+[exit 127]
+
+===== mpicc_verbose
+$ mpicc -v
+bash: line 1: mpicc: command not found
+[exit 127]
+
+===== srun_mpi_list
+$ srun --mpi=list
+bash: line 1: srun: command not found
+[exit 127]
+
+===== mklroot
+$ echo MKLROOT=${MKLROOT:-}
+MKLROOT=
+[exit 0]
+
+===== pkg_config
+$ pkg-config --list-all | grep -iE 'blas|lapack|scalapack|fftw|xc|hdf5|mkl'
+bash: line 1: pkg-config: command not found
+[exit 1]
+
+===== ldconfig
+$ ldconfig -p | grep -iE 'libopenblas|libblas|liblapack|libscalapack|libfftw3|libxc|libhdf5|libmkl_core'
+	libxcb.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb.so.1
+	libxcb.so (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb.so
+	libxcb-xkb.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-xkb.so.1
+	libxcb-xfixes.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-xfixes.so.0
+	libxcb-util.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-util.so.1
+	libxcb-sync.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-sync.so.1
+	libxcb-shm.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-shm.so.0
+	libxcb-shape.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-shape.so.0
+	libxcb-render.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-render.so.0
+	libxcb-render-util.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-render-util.so.0
+	libxcb-randr.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-randr.so.0
+	libxcb-present.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-present.so.0
+	libxcb-keysyms.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-keysyms.so.1
+	libxcb-image.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-image.so.0
+	libxcb-icccm.so.4 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-icccm.so.4
+	libxcb-glx.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-glx.so.0
+	libxcb-dri3.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-dri3.so.0
+	libXcursor.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libXcursor.so.1
+	libXcomposite.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libXcomposite.so.1
+[exit 0]
+
+===== cmake
+$ cmake --version | head -n 1
+bash: line 1: cmake: command not found
+[exit 127]
+
+===== make
+$ make --version | head -n 1
+GNU Make 4.3
+[exit 0]
+
+===== git
+$ git --version
+git version 2.43.0
+[exit 0]
+
+===== python3
+$ command -v python3 && python3 --version
+/usr/bin/python3
+Python 3.12.3
+[exit 0]
+
+===== module_system
+LMOD_CMD=
+LMOD_VERSION=
+MODULESHOME=
+
+===== module_avail
+$ module -t avail
+module: not available
+[exit 127]
+
+===== apptainer
+$ apptainer --version
+apptainer version 1.5.5
+[exit 0]
+
+===== singularity
+$ singularity --version
+apptainer version 1.5.5
+[exit 0]
+
+===== docker
+$ docker --version
+bash: line 1: docker: command not found
+[exit 127]
+
+===== podman
+$ podman --version
+bash: line 1: podman: command not found
+[exit 127]
+
+===== subuid
+$ grep -c "^$(id -un):" /etc/subuid
+1
+[exit 0]
+
+===== tmp_writable
+$ echo TMPDIR=${TMPDIR:-}; test -w /tmp && echo '/tmp writable' || echo '/tmp NOT writable'; df -h /tmp
+TMPDIR=
+/tmp writable
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        96G   76G   20G  80% /
+[exit 0]
+
+===== sbatch
+$ sbatch --version
+bash: line 1: sbatch: command not found
+[exit 127]
+
+===== sinfo_summary
+$ sinfo -s
+bash: line 1: sinfo: command not found
+[exit 127]
+
+===== sinfo_gres
+$ sinfo -o '%P %G %c %m %l'
+bash: line 1: sinfo: command not found
+[exit 127]
+
+# finished Fri Dec 11 11:22:40 CET 2026

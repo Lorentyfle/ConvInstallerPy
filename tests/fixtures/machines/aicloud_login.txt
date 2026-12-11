@@ -1,0 +1,319 @@
+# collect_machine_info.sh, started Fri Dec 11 10:46:20 CET 2026
+
+===== os_release
+$ cat /etc/os-release
+NAME="Ubuntu"
+VERSION="20.04.6 LTS (Focal Fossa)"
+ID=ubuntu
+ID_LIKE=debian
+PRETTY_NAME="Ubuntu 20.04.6 LTS"
+VERSION_ID="20.04"
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+VERSION_CODENAME=focal
+UBUNTU_CODENAME=focal
+[exit 0]
+
+===== uname
+$ uname -srm
+Linux 5.15.0-203-generic x86_64
+[exit 0]
+
+===== lscpu
+$ lscpu
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Byte Order:                              Little Endian
+Address sizes:                           43 bits physical, 48 bits virtual
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Thread(s) per core:                      1
+Core(s) per socket:                      1
+Socket(s):                               8
+NUMA node(s):                            1
+Vendor ID:                               GenuineIntel
+CPU family:                              6
+Model:                                   85
+Model name:                              Intel(R) Xeon(R) 6517P
+Stepping:                                0
+CPU MHz:                                 3199.999
+BogoMIPS:                                6399.99
+Hypervisor vendor:                       VMware
+Virtualization type:                     full
+L1d cache:                               384 KiB
+L1i cache:                               512 KiB
+L2 cache:                                16 MiB
+L3 cache:                                576 MiB
+NUMA node0 CPU(s):                       0-7
+Vulnerability Gather data sampling:      Unknown: Dependent on hypervisor status
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
+Vulnerability L1tf:                      Mitigation; PTE Inversion
+Vulnerability Mds:                       Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Meltdown:                  Mitigation; PTI
+Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT Host state unknown
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl and seccomp
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; IBRS; IBPB conditional; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 invpcid avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xsaves arat pku ospke md_clear flush_l1d arch_capabilities
+[exit 0]
+
+===== cpu_flags
+$ grep -m1 '^flags' /proc/cpuinfo
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single pti ssbd ibrs ibpb stibp fsgsbase tsc_adjust bmi1 avx2 smep bmi2 invpcid avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xsaves arat pku ospke md_clear flush_l1d arch_capabilities
+[exit 0]
+
+===== nproc
+$ nproc
+8
+[exit 0]
+
+===== memory
+$ free -g
+              total        used        free      shared  buff/cache   available
+Mem:             62          10           0           1          51          49
+Swap:             1           1           0
+[exit 0]
+
+===== nvidia_smi_query
+$ nvidia-smi --query-gpu=name,compute_cap,driver_version,memory.total --format=csv
+bash: nvidia-smi: command not found
+[exit 127]
+
+===== nvidia_smi
+$ nvidia-smi
+bash: nvidia-smi: command not found
+[exit 127]
+
+===== rocminfo_gfx
+$ rocminfo | grep -E 'Marketing Name|Name: +gfx'
+bash: rocminfo: command not found
+[exit 1]
+
+===== rocm_smi
+$ rocm-smi --showproductname
+bash: rocm-smi: command not found
+[exit 127]
+
+===== rocm_version
+$ cat /opt/rocm/.info/version
+cat: /opt/rocm/.info/version: No such file or directory
+[exit 1]
+
+===== nvcc
+$ nvcc --version
+bash: nvcc: command not found
+[exit 127]
+
+===== hipcc
+$ hipcc --version
+bash: hipcc: command not found
+[exit 127]
+
+===== compiler_gcc
+$ command -v gcc && gcc --version | head -n 3
+/usr/bin/gcc
+gcc (Ubuntu 9.4.0-1ubuntu1~20.04.3) 9.4.0
+Copyright (C) 2019 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+[exit 0]
+
+===== compiler_g++
+$ command -v g++ && g++ --version | head -n 3
+/usr/bin/g++
+g++ (Ubuntu 9.4.0-1ubuntu1~20.04.3) 9.4.0
+Copyright (C) 2019 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+[exit 0]
+
+===== compiler_gfortran
+$ command -v gfortran && gfortran --version | head -n 3
+[exit 1]
+
+===== compiler_icx
+$ command -v icx && icx --version | head -n 3
+[exit 1]
+
+===== compiler_icpx
+$ command -v icpx && icpx --version | head -n 3
+[exit 1]
+
+===== compiler_ifx
+$ command -v ifx && ifx --version | head -n 3
+[exit 1]
+
+===== compiler_nvc
+$ command -v nvc && nvc --version | head -n 3
+[exit 1]
+
+===== compiler_nvc++
+$ command -v nvc++ && nvc++ --version | head -n 3
+[exit 1]
+
+===== compiler_nvfortran
+$ command -v nvfortran && nvfortran --version | head -n 3
+[exit 1]
+
+===== compiler_cc
+$ command -v cc && cc --version | head -n 3
+/usr/bin/cc
+cc (Ubuntu 9.4.0-1ubuntu1~20.04.3) 9.4.0
+Copyright (C) 2019 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+[exit 0]
+
+===== compiler_CC
+$ command -v CC && CC --version | head -n 3
+[exit 1]
+
+===== compiler_ftn
+$ command -v ftn && ftn --version | head -n 3
+[exit 1]
+
+===== mpicc_show
+$ command -v mpicc && mpicc -show
+[exit 1]
+
+===== mpicc_showme
+$ mpicc --showme
+bash: mpicc: command not found
+[exit 127]
+
+===== mpirun_version
+$ command -v mpirun && mpirun --version | head -n 5
+[exit 1]
+
+===== srun_mpi_list
+$ srun --mpi=list
+srun: MPI types are...
+srun: none
+srun: pmix_v3
+srun: cray_shasta
+srun: pmi2
+srun: pmix
+[exit 0]
+
+===== mklroot
+$ echo MKLROOT=${MKLROOT:-}
+MKLROOT=
+[exit 0]
+
+===== pkg_config
+$ pkg-config --list-all | grep -iE 'blas|lapack|scalapack|fftw|xc|hdf5|mkl'
+bash: pkg-config: command not found
+[exit 1]
+
+===== ldconfig
+$ ldconfig -p | grep -iE 'libopenblas|libblas|liblapack|libscalapack|libfftw3|libxc|libhdf5|libmkl_core'
+	libxcb.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb.so.1
+	libxcb-shm.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-shm.so.0
+	libxcb-render.so.0 (libc6,x86-64) => /lib/x86_64-linux-gnu/libxcb-render.so.0
+	libfftw3_threads.so.3 (libc6,x86-64) => /lib/x86_64-linux-gnu/libfftw3_threads.so.3
+	libfftw3_omp.so.3 (libc6,x86-64) => /lib/x86_64-linux-gnu/libfftw3_omp.so.3
+	libfftw3.so.3 (libc6,x86-64) => /lib/x86_64-linux-gnu/libfftw3.so.3
+	libXcursor.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libXcursor.so.1
+	libXcomposite.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libXcomposite.so.1
+[exit 0]
+
+===== cmake
+$ cmake --version | head -n 1
+bash: cmake: command not found
+[exit 0]
+
+===== make
+$ make --version | head -n 1
+GNU Make 4.2.1
+[exit 0]
+
+===== git
+$ git --version
+git version 2.25.1
+[exit 0]
+
+===== python3
+$ command -v python3 && python3 --version
+/usr/bin/python3
+Python 3.8.10
+[exit 0]
+
+===== module_system
+LMOD_CMD=
+LMOD_VERSION=
+MODULESHOME=
+
+===== module_avail
+$ module -t avail
+module: not available
+[exit 127]
+
+===== apptainer
+$ apptainer --version
+bash: apptainer: command not found
+[exit 127]
+
+===== singularity
+$ singularity --version
+bash: singularity: command not found
+[exit 127]
+
+===== docker
+$ docker --version
+bash: docker: command not found
+[exit 127]
+
+===== podman
+$ podman --version
+bash: podman: command not found
+[exit 127]
+
+===== subuid
+$ grep -c "^$(id -un):" /etc/subuid
+0
+[exit 1]
+
+===== tmp_writable
+$ echo TMPDIR=${TMPDIR:-}; test -w /tmp && echo '/tmp writable' || echo '/tmp NOT writable'; df -h /tmp
+TMPDIR=
+/tmp writable
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs            32G  2.0G   30G   7% /tmp
+[exit 0]
+
+===== sbatch
+$ sbatch --version
+slurm 21.08.8-2
+[exit 0]
+
+===== sinfo_summary
+$ sinfo -s
+PARTITION     AVAIL  TIMELIMIT   NODES(A/I/O/T) NODELIST
+aicentre         up   infinite          2/0/0/2 i256-a40-[01-02]
+aicentre-a100    up   infinite          1/0/0/1 nv-ai-04
+cpu              up 6-00:00:00          1/0/0/1 a512-mi100-01
+prioritized*     up 6-00:00:00        22/0/0/22 a256-a40-[04-07],a256-t4-[01-04],a512-l4-06,a768-l40s-[01-06],i256-a10-[06-10],nv-ai-[02-03]
+[exit 0]
+
+===== sinfo_gres
+$ sinfo -o '%P %G %c %m %l'
+PARTITION GRES CPUS MEMORY TIMELIMIT
+aicentre gpu:a40:4 48 244695 infinite
+aicentre-a100 gpu:a100:8 256 980254 infinite
+cpu (null) 32 489669 6-00:00:00
+prioritized* gpu:a40:3 64 244883+ 6-00:00:00
+prioritized* gpu:t4:6 64 244514 6-00:00:00
+prioritized* gpu:l4:8 128 489955 6-00:00:00
+prioritized* gpu:l40s:8 128+ 735025+ 6-00:00:00
+prioritized* gpu:a10:4 64 244691 6-00:00:00
+prioritized* gpu:v100:16 96 1469450 6-00:00:00
+[exit 0]
+
+# finished Fri Dec 11 10:46:22 CET 2026
