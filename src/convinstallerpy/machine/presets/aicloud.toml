@@ -1,0 +1,26 @@
+# Preset of AAU AI Cloud: what a probe of the login node cannot see.
+# Login node (probe of 2026-12-11): Ubuntu 20.04, Python 3.8, gcc 9.4, no
+# gfortran, no MPI, no apptainer: builds run in Slurm jobs on compute nodes.
+# Compute nodes were not probed yet: their values are listed in "unverified".
+name = "aicloud"
+unverified = ["container.bind_dirs"]
+
+[target.gpu]
+# Default build target; another GPU type (A40, A10, L4, T4, V100, A100) is
+# another build with its own profile.
+vendor = "nvidia"
+model = "L40S"
+arch = "sm_89"
+
+[container]
+# Mount points created in the user's images so far.
+bind_dirs = ["/raw_data", "/projects", "/databases"]
+
+[scheduler]
+# As in the user's AI Cloud jobs.
+kind = "slurm"
+qos = "normal"
+partition_cpu = "prioritized"
+partition_gpu = "prioritized"
+partition_build = "prioritized"
+gpu_gres = "gpu:l40s:1"

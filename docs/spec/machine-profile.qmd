@@ -72,9 +72,16 @@ A profile is assembled in this order, later sources overriding earlier ones:
 5. **The user**, who edits the written file. What is in the file is what is
    built: generating never re-detects.
 
-When detection and the preset disagree (e.g. the preset says `gfx90a`, the
-login node has no GPU), the conflict is reported and the preset value is kept
-for `[target]`, the detected value for `[host]`.
+When detection and the preset disagree, the conflict is reported and the
+preset value is kept for `[target]`, the detected value for `[host]`. A login
+node without GPU is no conflict: nothing was found, so the preset's target
+GPU stays.
+
+The target GPU is one unit. If the probe found another GPU than the preset's
+(probe on an A40 node, preset L40S), the preset's GPU is kept whole and none
+of the probe's GPU values (model, driver, CUDA) are used: mixing them would
+describe no real GPU. If it found the same GPU, its values complete the
+preset's (driver, CUDA version).
 
 A preset value nobody has checked on the machine yet is marked
 **unverified** in `[sources]` (e.g. `"preset:aicloud, unverified"`), and
@@ -167,8 +174,10 @@ an unknown key or a wrong type is an error, not a silent default.
 
 ## Presets
 
-Presets ship with the package for AAU AI Cloud and BioCloud (the main
-targets), then LUMI. They hold
+Presets ship with the package (`src/convinstallerpy/machine/presets/`) for
+AAU AI Cloud and BioCloud (the main targets), then LUMI. A preset is a partial
+profile plus an `unverified` list of its keys not checked on the machine yet.
+They hold
 what cannot be detected from a login node (target GPU, account, bind
 directories, site image to stack on). They are data files, not code, and a
 user can add their own.

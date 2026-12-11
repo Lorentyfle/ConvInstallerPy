@@ -1,0 +1,29 @@
+# Preset of LUMI (HPE Cray EX, AMD MI250X GPUs). Not probed yet: everything
+# here comes from the user's LAMMPS + MACE build of 2026-10 (ccpe images).
+name = "lumi"
+unverified = [
+    "host.module_system",
+    "host.compilers.family",
+    "host.compilers.modules",
+    "target.gpu.runtime_version",
+]
+
+[host]
+module_system = "lmod"
+
+[host.compilers]
+family = "cray"
+modules = ["CrayEnv", "buildtools", "PrgEnv-gnu"]
+
+[target.gpu]
+vendor = "amd"
+model = "AMD Instinct MI250X"
+arch = "gfx90a"
+runtime_version = "6.4.2"   # ROCm of the ccpe image used in 2026-10
+
+[scheduler]
+kind = "slurm"
+account = ""                # project_<id>: to set by the user
+partition_cpu = "small"
+partition_gpu = "small-g"
+partition_build = "small"

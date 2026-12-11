@@ -1,0 +1,27 @@
+# Preset of BioCloud: what a probe of the login node cannot see.
+# Login node (probe of 2026-12-11): Ubuntu 24.04, Python 3.12, gcc 13.3, no
+# gfortran, apptainer 1.5.5, docker. Build node bio-node02 (partition
+# "interactive"): gfortran 13.3, netlib BLAS/LAPACK.
+name = "biocloud"
+
+[host.runtimes]
+# Container builds with --fakeroot work on bio-node02 (the user's builds),
+# although /etc/subuid has no entry for the user.
+fakeroot = "yes"
+
+[target.gpu]
+# Partition gpu-a10: bio-node10, 2 x A10. Driver not probed yet.
+vendor = "nvidia"
+model = "A10"
+arch = "sm_86"
+
+[container]
+# Bind paths of the cluster: the images need these mount points.
+bind_dirs = ["/raw_data", "/projects", "/databases"]
+
+[scheduler]
+kind = "slurm"
+partition_cpu = "zen3"
+partition_gpu = "gpu-a10"
+partition_build = "interactive"
+gpu_gres = "gpu:a10:1"

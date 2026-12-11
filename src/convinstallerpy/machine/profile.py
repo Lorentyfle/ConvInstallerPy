@@ -285,7 +285,7 @@ class Profile:
     container: Container = field(default_factory=Container)
     scheduler: Scheduler = field(default_factory=Scheduler)
     sources: dict[str, str] = field(default_factory=dict)
-    """Where values came from, by dotted key, e.g. "preset:aicloud"."""
+    """Where values came from, by dotted key: "preset:<name>", "detected", ..."""
 
 
 def profile_from_dict(data: Mapping[str, Any]) -> Profile:
