@@ -32,6 +32,7 @@ Correctness and good installation more than speed. Here we just need to install 
 - Tune a constant or tolerance to make a test pass. Stop and report the discrepancy.
 - Skip, delete or weaken a failing test
 - Silence a ruff or mypy error with an ignore comment without saying why
+- Never name a machine in the code: machine-specific values go in profiles, version-specific fixes in known-issue rules
 
 ## Stop and ask
 - After three failed attempts at the same fix
