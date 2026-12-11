@@ -266,14 +266,32 @@ never scraped HTML) and, for the Materials Project sets, `https://pypi.org`.
   changed tags and notes, not yet reviewed tags, outdated POTCAR
   recommendations); `accept` applies it to your local copy. The shipped
   table is changed only by a commit, after review.
-- **Cache.** `~/.cache/convinstallerpy/vasp/` (or `$CONVINSTALLER_CACHE`),
-  with the date and revision of every page. Compute nodes have no internet:
+- **Cache.** `~/.cache/convinstallerpy/vasp/` (or `$CONVINSTALLER_CACHE`).
+  `update` writes `pending/pages.json` (every INCAR tag page: source,
+  revision, date, categories) and `pending/report.md`; `accept` moves them to
+  `accepted/`. The report compares with the accepted copy, or with the
+  shipped table before the first accept. Compute nodes have no internet:
   the cache is used offline, with a warning when it is older than
   `max_age_days` (default 30). Build it on a login node or your computer.
-- **Rich hover.** After `accept`, a type stub is written in `typings/` of
-  your workspace (never committed; Pylance reads it before the package):
-  on your machine, the hover shows the full cached wiki text of each tag,
-  its notes and revision date.
+- **What the accepted copy changes.** The checks use its types, defaults,
+  allowed values and notes (a tag no longer on the wiki gives a warning);
+  our block and summary of each tag stay those of the shipped table.
+- **Rich hover.** `convinstaller vasp stub` writes a type stub in
+  `typings/convinstallerpy/vasp/incar.pyi` of your workspace (never
+  committed; Pylance reads `typings/` before the package). It adds to each
+  field the wiki's description line and the tag's notes from the accepted
+  copy, not the whole page; with `--vasp-version`, the tags newer than your
+  version are left out, so they are neither proposed nor accepted by the
+  editor.
+
+Commands, each run by hand:
+
+| Command | Does |
+|---|---|
+| `convinstaller vasp update` | download the pages, write the pending copy and its report |
+| `convinstaller vasp accept` | use the pending copy from now on |
+| `convinstaller vasp stub [--vasp-version V]` | write the hover stub |
+| `convinstaller vasp check INCAR [--vasp-version V] [--check warn\|error\|off] [--notes]` | check an INCAR file |
 
 ## POTCARs
 

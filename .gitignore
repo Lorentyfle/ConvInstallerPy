@@ -28,3 +28,6 @@ docs/.quarto/
 *.sif
 container/libraries/
 container/build_tmp/
+
+# Local hover stub written by `convinstaller vasp stub` (wiki text, not ours)
+typings/

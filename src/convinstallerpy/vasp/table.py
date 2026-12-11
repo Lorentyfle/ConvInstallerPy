@@ -14,7 +14,7 @@ import keyword
 import re
 import textwrap
 import tomllib
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from importlib.resources import files
 from pathlib import Path
@@ -23,6 +23,7 @@ from typing import Any
 from convinstallerpy.vasp.blocks import BLOCK_NAMES, block_from_categories
 from convinstallerpy.vasp.wiki import (
     TagDefinition,
+    WikiPage,
     def_default,
     def_values,
     parse_tagdef,
@@ -241,6 +242,34 @@ def tag_from_page(
     return tag
 
 
+def table_from_pages(
+    pages: Mapping[str, WikiPage], reviews: Mapping[str, IncarTag]
+) -> dict[str, IncarTag]:
+    """Table of downloaded pages, keeping the review of an existing table.
+
+    Args:
+        pages: Tag pages by title.
+        reviews: Existing table (block, summary and batch are kept).
+
+    Returns:
+        Tags by name: those of reviews first, in their order, then the new
+        ones alphabetically.
+    """
+    built: dict[str, IncarTag] = {}
+    page: WikiPage
+    for page in pages.values():
+        name: str = tag_name(page.title)
+        built[name] = tag_from_page(
+            page.title, page.revision, page.categories, page.wikitext, reviews.get(name)
+        )
+    ordered_tags: dict[str, IncarTag] = {
+        name: built[name] for name in reviews if name in built
+    }
+    for name in sorted(built):
+        ordered_tags.setdefault(name, built[name])
+    return ordered_tags
+
+
 def _kinds_of_values(values: Iterable[str]) -> list[str]:
     """Wiki type of example values, for a page that gives no type.
 
@@ -445,7 +474,7 @@ def incar_module_text(tags: Mapping[str, IncarTag]) -> str:
         first = False
         annotation: str = python_type(tag)
         lines.append(f"    {tag.python_name}: {annotation} | None = None")
-        lines.extend(_field_docstring(tag))
+        lines.extend(field_docstring(tag))
     names: list[str] = [
         f'    "{tag.python_name}": "{tag.name}",' for tag in ordered(tags)
     ]
@@ -460,11 +489,13 @@ def incar_module_text(tags: Mapping[str, IncarTag]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _field_docstring(tag: IncarTag) -> list[str]:
+def field_docstring(tag: IncarTag, extra: Sequence[str] = ()) -> list[str]:
     """Docstring lines of a tag's field.
 
     Args:
         tag: The tag.
+        extra: Lines added after the summary (the local stub adds the wiki's
+            description and notes), each its own paragraph.
 
     Returns:
         Indented lines, quotes included.
@@ -483,6 +514,7 @@ def _field_docstring(tag: IncarTag) -> list[str]:
         facts.append(f"Since VASP {tag.since}")
     paragraphs: list[list[str]] = [
         [tag.summary or "Not reviewed yet: see the wiki page."],
+        *([line] for line in extra),
         facts or ["Type: not given by the wiki"],
         [f"Block: {tag.effective_block}", f"{tag.url} (revision {tag.revision})"],
     ]

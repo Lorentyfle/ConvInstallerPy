@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from convinstallerpy.vasp.incar import Incar
 from convinstallerpy.vasp.incar_file import format_value, incar_values
 from convinstallerpy.vasp.table import IncarTag, Value, python_type, read_table
-from convinstallerpy.vasp.wiki import Note
+from convinstallerpy.vasp.wiki import Note, version_older
 
 LEVELS: tuple[str, ...] = ("error", "warning", "info")
 """Levels of an issue, most serious first."""
@@ -79,9 +79,24 @@ def check_incar(
     name: str
     value: Value
     for name, value in incar_values(incar).items():
-        tag: IncarTag = tags[name]
+        found: IncarTag | None = tags.get(name)
+        if found is None:
+            issues.append(
+                Issue(
+                    "warning",
+                    name,
+                    _text(value),
+                    "no longer an INCAR tag of the VASP wiki (copy in use)",
+                )
+            )
+            continue
+        tag: IncarTag = found
         issues.extend(_check_value(tag, value))
-        if vasp_version is not None and tag.since and _older(vasp_version, tag.since):
+        if (
+            vasp_version is not None
+            and tag.since
+            and version_older(vasp_version, tag.since)
+        ):
             issues.append(
                 Issue(
                     "error",
@@ -388,24 +403,6 @@ def _note_issues(tag: IncarTag, value: Value, notes: Sequence[Note]) -> list[Iss
             )
         )
     return issues
-
-
-def _older(version: str, since: str) -> bool:
-    """Whether version is older than since.
-
-    Args:
-        version: e.g. "6.4.3".
-        since: e.g. "6.5" (missing parts count as 0).
-
-    Returns:
-        True if version < since.
-    """
-    left: list[int] = [int(part) for part in re.findall(r"\d+", version)]
-    right: list[int] = [int(part) for part in re.findall(r"\d+", since)]
-    length: int = max(len(left), len(right))
-    left += [0] * (length - len(left))
-    right += [0] * (length - len(right))
-    return left < right
 
 
 def _text(value: Value) -> str:

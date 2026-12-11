@@ -3,6 +3,7 @@
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -119,3 +120,44 @@ def test_installed_command() -> None:
         check=True,
     )
     assert "zeopp" in result.stdout
+
+
+def test_vasp_commands(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    fake_wiki: Callable[..., Any],
+) -> None:
+    monkeypatch.setenv("CONVINSTALLER_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setattr(
+        "convinstallerpy.vasp.update.https_fetcher", lambda: fake_wiki()
+    )
+    monkeypatch.chdir(tmp_path)
+    incar: Path = tmp_path / "INCAR"
+    incar.write_text("ML_MODE = select\nIBRION = 4\nLCLIMB = .TRUE.\n")
+    # Before any update the shipped table is used.
+    assert main(["vasp", "check", str(incar), "--vasp-version", "6.4.3"]) == 0
+    assert "[error] IBRION = 4" in capsys.readouterr().out
+    assert main(["vasp", "check", str(incar), "--check", "error"]) == 1
+    assert "INCAR check failed" in capsys.readouterr().err
+    assert main(["vasp", "accept"]) == 1
+    assert "nothing to accept" in capsys.readouterr().err
+    assert main(["vasp", "update"]) == 0
+    assert "SUSPECT" in capsys.readouterr().out
+    assert main(["vasp", "accept"]) == 0
+    assert "Accepted the copy" in capsys.readouterr().out
+    assert main(["vasp", "stub", "--vasp-version", "6.3.0"]) == 0
+    printed: str = capsys.readouterr().out
+    assert "typings/convinstallerpy/vasp/incar.pyi" in printed
+    assert "ML_MODE" in printed
+    assert main(["vasp", "check", str(incar), "--vasp-version", "6.4.3"]) == 0
+    printed = capsys.readouterr().out
+    # The accepted fake copy has 3 tags: IBRION is no longer one.
+    assert "[warning] IBRION = 4: no longer an INCAR tag" in printed
+    assert "[warning] ML_MODE = select: about your value" in printed
+    assert "[warning] LCLIMB" in printed
+    assert "[info]" not in printed
+    # No error is left: --check error passes, --notes adds the notes.
+    assert main(["vasp", "check", str(incar), "--check", "error", "--notes"]) == 0
+    assert "[info] ML_MODE" in capsys.readouterr().out
+    assert main(["vasp", "check", str(tmp_path / "none")]) == 1

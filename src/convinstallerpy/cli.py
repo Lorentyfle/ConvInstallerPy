@@ -33,6 +33,28 @@ from convinstallerpy.machine.profile import (
     read_profile,
     write_profile,
 )
+from convinstallerpy.vasp.check import (
+    CHECK_MODES,
+    Issue,
+    check_incar,
+    format_issues,
+    raise_for,
+)
+from convinstallerpy.vasp.incar import Incar
+from convinstallerpy.vasp.incar_file import read_incar
+from convinstallerpy.vasp.online import WikiError
+from convinstallerpy.vasp.stub import Stub, write_stub
+from convinstallerpy.vasp.update import (
+    Report,
+    Snapshot,
+    UpdateError,
+    accept,
+    age_warning,
+    cache_folder,
+    cached_notes,
+    current_table,
+    update,
+)
 
 
 class CommandError(Exception):
@@ -52,7 +74,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     arguments: argparse.Namespace = parser.parse_args(argv)
     try:
         arguments.run(arguments)
-    except (CommandError, ProfileError, ValueError, OSError) as error:
+    except (
+        CommandError,
+        ProfileError,
+        ValueError,
+        OSError,
+        WikiError,
+        UpdateError,
+    ) as error:
         print(f"convinstaller: error: {error}", file=sys.stderr)
         return 1
     return 0
@@ -182,7 +211,154 @@ def _parser() -> argparse.ArgumentParser:
         help="folder in which the build folder is made (default: current folder)",
     )
     build.set_defaults(run=_generate)
+    _vasp_parser(commands)
     return parser
+
+
+def _vasp_parser(commands: Any) -> None:
+    """Add "convinstaller vasp" and its subcommands.
+
+    Args:
+        commands: The subparsers of the main parser.
+    """
+    vasp: argparse.ArgumentParser = commands.add_parser(
+        "vasp",
+        help="VASP keyword library: wiki update, editor stub, INCAR check",
+        description=(
+            "Keep the VASP wiki copy up to date (update, then accept), write the "
+            "editor stub, check an INCAR."
+        ),
+    )
+    actions: Any = vasp.add_subparsers(title="actions", dest="action", required=True)
+    cache_help: str = (
+        "cache folder (default: $CONVINSTALLER_CACHE, "
+        "else ~/.cache/convinstallerpy/vasp)"
+    )
+
+    update: argparse.ArgumentParser = actions.add_parser(
+        "update",
+        help="download the INCAR tag pages and report the changes (nothing used yet)",
+    )
+    update.add_argument("--cache", type=Path, default=None, help=cache_help)
+    update.set_defaults(run=_vasp_update)
+
+    accept: argparse.ArgumentParser = actions.add_parser(
+        "accept", help="use the last download (after reading its report)"
+    )
+    accept.add_argument("--cache", type=Path, default=None, help=cache_help)
+    accept.set_defaults(run=_vasp_accept)
+
+    stub: argparse.ArgumentParser = actions.add_parser(
+        "stub",
+        help="write the editor stub of Incar (wiki text on hover, tags of your VASP)",
+    )
+    stub.add_argument(
+        "--output",
+        type=Path,
+        default=Path("typings"),
+        help="typings folder of your workspace (default: typings)",
+    )
+    stub.add_argument(
+        "--vasp-version",
+        default=None,
+        help="leave out the tags newer than this VASP version (default: keep all)",
+    )
+    stub.add_argument("--cache", type=Path, default=None, help=cache_help)
+    stub.set_defaults(run=_vasp_stub)
+
+    check: argparse.ArgumentParser = actions.add_parser(
+        "check", help="check an INCAR file against the wiki"
+    )
+    check.add_argument("incar", type=Path, help="INCAR file to check")
+    check.add_argument(
+        "--vasp-version",
+        default=None,
+        help="VASP version that will run it (default: no version check)",
+    )
+    check.add_argument(
+        "--check",
+        choices=CHECK_MODES,
+        default="warn",
+        help="error: exit 1 on an error (default: warn)",
+    )
+    check.add_argument(
+        "--notes",
+        action="store_true",
+        help="also print the infos (wiki notes other than warnings)",
+    )
+    check.add_argument("--cache", type=Path, default=None, help=cache_help)
+    check.set_defaults(run=_vasp_check)
+
+
+def _vasp_update(arguments: argparse.Namespace) -> None:
+    """Download the wiki pages into the pending copy and print the report.
+
+    Args:
+        arguments: Parsed arguments (cache).
+    """
+    report: Report = update(folder=arguments.cache)
+    print(report.text(), end="")
+    print(f"Report kept in {cache_folder(arguments.cache) / 'pending' / 'report.md'}")
+
+
+def _vasp_accept(arguments: argparse.Namespace) -> None:
+    """Make the pending copy the copy in use.
+
+    Args:
+        arguments: Parsed arguments (cache).
+    """
+    snapshot: Snapshot = accept(arguments.cache)
+    print(f"Accepted the copy of {snapshot.fetched_at} ({len(snapshot.pages)} pages).")
+
+
+def _vasp_stub(arguments: argparse.Namespace) -> None:
+    """Write the editor stub.
+
+    Args:
+        arguments: Parsed arguments (output, vasp_version, cache).
+    """
+    stub: Stub = write_stub(arguments.output, arguments.vasp_version, arguments.cache)
+    print(
+        f"Wrote {stub.path} ({stub.fields} tags; wiki text: {stub.source or 'none'})."
+    )
+    if stub.hidden:
+        print(
+            f"Left out, newer than VASP {arguments.vasp_version}: "
+            + ", ".join(stub.hidden)
+        )
+    warning: str | None = age_warning(arguments.cache)
+    if warning:
+        print(f"Warning: {warning}")
+
+
+def _vasp_check(arguments: argparse.Namespace) -> None:
+    """Check an INCAR file and print the issues.
+
+    Args:
+        arguments: Parsed arguments (incar, vasp_version, check, notes, cache).
+
+    Raises:
+        CommandError: The file does not exist.
+        CheckError: An error and --check error.
+    """
+    if not arguments.incar.is_file():
+        raise CommandError(f"{arguments.incar} not found")
+    incar: Incar
+    extra: dict[str, str]
+    incar, extra = read_incar(arguments.incar)
+    warning: str | None = age_warning(arguments.cache)
+    if warning:
+        print(f"Warning: {warning}")
+    issues: list[Issue] = check_incar(
+        incar,
+        extra=extra,
+        vasp_version=arguments.vasp_version,
+        notes=cached_notes(arguments.cache),
+        table=current_table(arguments.cache),
+    )
+    text: str = format_issues(issues, infos=arguments.notes)
+    print(text or f"{arguments.incar}: no issue.")
+    raise_for(issues, arguments.check)
 
 
 def _probe_script(arguments: argparse.Namespace) -> None:
