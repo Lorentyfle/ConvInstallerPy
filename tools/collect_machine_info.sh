@@ -11,7 +11,9 @@
 #   bash collect_machine_info.sh > <machine>_<node>.txt
 #
 # Each section starts with "===== <name>", then "$ <command>", the output,
-# and "[exit <code>]" (127: command not found, 124: timed out).
+# and "[exit <code>]" (127: command not found, 124: timed out). With
+# pipefail a pipe fails when any of its commands fails, so a missing command
+# is not hidden by "| head"; the code is that of the last command that failed.
 
 START_DATE=$(date)
 
@@ -24,7 +26,7 @@ run() {
     local cmd="$2"
     echo "===== ${name}"
     echo "\$ ${cmd}"
-    timeout "${TIMEOUT}" bash -c "${cmd}" 2>&1
+    timeout "${TIMEOUT}" bash -o pipefail -c "${cmd}" 2>&1
     echo "[exit $?]"
     echo
 }
@@ -58,6 +60,9 @@ done
 run mpicc_show      "command -v mpicc && mpicc -show"
 run mpicc_showme    "mpicc --showme"
 run mpirun_version  "command -v mpirun && mpirun --version | head -n 5"
+run mpichversion    "mpichversion"
+run ompi_info       "ompi_info --version"
+run mpicc_verbose   "mpicc -v"
 run srun_mpi_list   "srun --mpi=list"
 
 ## Maths libraries
