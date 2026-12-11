@@ -1,0 +1,287 @@
+---
+title: "VASP: inputs, outputs, keyword library"
+---
+
+The second part of the project: classes that write the inputs of a code,
+read its outputs and run it. VASP comes first; LAMMPS and CONQUEST follow
+the same pattern. Status: specification, nothing implemented yet.
+
+The features come from `gw_vasp_gen` and `vasp_online.py` of ml_dft_gw,
+rewritten here with strict typing and tests. ml_dft_gw is not changed (its
+AI Cloud container depends on its current API).
+
+## Use
+
+```python
+from convinstallerpy.vasp import Incar, vasp
+
+calculation = vasp(
+    atoms,                                  # ase.Atoms
+    incar=Incar(encut=520, ismear=0, sigma=0.05, ibrion=0, mdalgo=3, nsw=1000),
+    kpoints=(2, 2, 2),
+    potcars="vasp",                         # source of the POTCAR choice, below
+    install="vasp-6.4.3-apptainer",         # install record, below
+)
+calculation.write("run/")                   # INCAR, KPOINTS, POSCAR, POTCAR, provenance
+calculation.write_job("run/", profile)      # Slurm job for the machine profile
+result = calculation.read("run/")           # energies, forces, trajectory, warnings
+```
+
+Structures are `ase.Atoms`, in and out. The input writers and output readers
+are ours, so every code is handled the same way (ASE does not cover CONQUEST
+well) and every written line can be traced to a choice.
+
+**Nothing hidden.** A tag is written only if the user set it; an unset tag is
+left to VASP's default, which the documentation shows. The package never adds
+a tag on its own.
+
+## Keyword library
+
+One table, shipped with the package (`vasp/data/incar_tags.toml`), holds
+every INCAR tag of the VASP wiki:
+
+| Field | Example (ENCUT) | Source |
+|---|---|---|
+| `name` | `ENCUT` | wiki page title, spaces as `_` |
+| `type` | `real` | wiki `TAGDEF` template |
+| `allowed` | `[]` (any value of the type) | wiki `TAGDEF` |
+| `default` | largest ENMAX of the POTCARs | wiki `TAGDEF` / `DEF` |
+| `since`, `until` | VASP versions, when the wiki states them | wiki notes (below) |
+| `wiki_categories` | `["Projector-augmented-wave method"]` | page categories |
+| `block` | `Essential` | assigned (next section) |
+| `summary` | one line, written by us | hand-written |
+| `url`, `revision` | page link, wiki revision id | wiki API |
+
+The type, default and allowed values are short facts; the wiki's prose is
+never copied into the repository. The summary is ours. The full wiki text is
+only in the local cache of each user (online update, below).
+
+From the table, a generated module defines `Incar`: one typed field per tag,
+whose docstring holds the summary, type, default, allowed values, version
+range and link. VS Code shows it on hover; mypy and Pylance catch a misspelt
+tag. Field names are the lowercase tag (`encut`); a tag that is not a Python
+name maps to one (`PLUGINS/ML_MODE` becomes `plugins_ml_mode`), the table
+keeping the real name. A test checks that the generated module matches the
+table.
+
+Keys that are not INCAR tags (k-points, POTCAR choice, which `gw_vasp_gen`
+mixed in with `SKIP`) are separate arguments of `vasp()`, never `Incar`
+fields.
+
+## Blocks of the INCAR
+
+The INCAR is written in blocks, each under a `# <block>` comment, in the
+order below. Every tag has exactly one block; a tag in no block is written
+under `# Others`, and once all batches are done (below) `Others` must stay
+empty.
+
+### Proposed blocks
+
+Counts are the tags each block would receive from the wiki categories alone
+(wiki of 2026-12-11, 614 INCAR tag pages), before your hand-picked tags are
+taken out of them. The blocks marked *yours* are those of `gw_vasp_gen`; the
+tags listed in them take precedence over the wiki.
+
+| # | Block | Tags | Wiki categories |
+|---|---|---|---|
+| 1 | First *(yours)* | SYSTEM | none |
+| 2 | Essential *(yours)* | ISTART, ENCUT, GGA (`xc`), ISYM | hand-picked |
+| 3 | Parallelisation and efficiency *(yours)* | NCORE, KPAR, ALGO, PREC; 21 from the wiki | Parallelization; Performance, Memory |
+| 4 | Loops or thresholds *(yours)* | NELM, EDIFF, EDIFFG, SIGMA | hand-picked |
+| 5 | Molecular dynamics *(yours)* | IBRION, MDALGO, ISIF, POTIM, NSW, NBLOCK, TEBEG, TEEND; 17 from the wiki | Molecular dynamics |
+| 6 | Nose-Hoover *(yours)* | SMASS, VALUE_MAX, VALUE_MIN | hand-picked |
+| 7 | Langevin *(yours)* | LANGEVIN_GAMMA, LANGEVIN_GAMMA_L, PMASS, PSTRESS | hand-picked |
+| 8 | Machine Learning *(yours)* | ML_LMLFF, ML_MODE, ML_MCONF, ML_MB; 72 from the wiki | Machine-learned force fields |
+| 9 | Electronic minimization and mixing | 43 | Electronic minimization, Density mixing, Electronic occupancy |
+| 10 | Ionic relaxation | 13 | Ionic minimization, Forces |
+| 11 | Thermostats and ensembles | 12 | Thermostats, Ensembles, Ensemble properties |
+| 12 | Symmetry and k-points | 11 | Symmetry, Crystal momentum |
+| 13 | PAW and POTCAR | 19 | Projector-augmented-wave method, Pseudopotentials, POTCAR tag, Potential |
+| 14 | Exchange-correlation | 13 | Exchange-correlation functionals |
+| 15 | Van der Waals | 54 | Van der Waals functionals |
+| 16 | Hybrid functionals | 36 | Hybrid functionals |
+| 17 | DFT+U and strong correlation | 7 | DFT+U, Strongly correlated electrons |
+| 18 | Magnetism and spin-orbit | 19 | Magnetism, Noncollinear magnetism, Spin spirals, Spin-orbit coupling |
+| 19 | Charge density and output files | 14 | Charge density, Files; LSYNCH5, LWAVEH5 by hand |
+| 20 | Density of states and bands | 13 | Density of states, Band structure, Electronic ground-state properties |
+| 21 | Advanced MD sampling | 24 | Advanced molecular-dynamics sampling |
+| 22 | Transition states (NEB, dimer) | 11 | Transition states |
+| 23 | Electrostatics, surfaces and molecules | 12 | Electrostatics, 2D materials, Molecules, Electrochemistry |
+| 24 | Phonons | 15 | Phonons |
+| 25 | Electron-phonon | 61 | Electron-phonon interactions |
+| 26 | Linear response and dielectric | 14 | Linear response, Dielectric properties, Berry phases |
+| 27 | Core-level spectroscopy (XAS) | 9 | XAS |
+| 28 | NMR and EFG | 22 | NMR |
+| 29 | Wannier functions | 13 | Wannier functions |
+| 30 | BSE and optical spectra | 19 | Bethe-Salpeter equations |
+| 31 | GW, RPA and MP2 | 35 | GW, Low-scaling GW and RPA, ACFDT, MP2, Constrained RPA, Many-body perturbation theory |
+| 32 | Python plugins | 9 | the `PLUGINS/…` tags, by hand |
+| 33 | General | 3 | VASP, Howto, Installation, Calculation setup |
+| — | Others | 0 | what no rule or batch has placed |
+
+Still to place by reading their pages: LTAU, MAXDIS, EWALD_CUTOFF (their only
+category is "INCAR tag").
+
+### How a tag gets its block
+
+1. The block written in the table (your blocks, and every tag reviewed in a
+   batch).
+2. Otherwise, from its wiki categories: a tag usually has several (IBRION:
+   ionic minimization, molecular dynamics, phonons, transition states), and
+   the first block in this order that contains one of them wins:
+   electronic minimization, ionic relaxation, thermostats, molecular
+   dynamics, parallelisation, density of states, magnetism, symmetry, PAW,
+   van der Waals, hybrid, DFT+U, exchange-correlation, files, machine
+   learning, advanced MD, transition states, electrostatics, phonons,
+   electron-phonon, XAS, linear response, NMR, Wannier, BSE, GW, general.
+   General topics come before methods (ALGO belongs to electronic
+   minimization, not to BSE), and a specific topic before its parent (IVDW
+   to van der Waals, not exchange-correlation). Memory and Performance count
+   only for a tag that has no other category (ML_MCONF goes to machine
+   learning).
+3. Otherwise `Others`.
+
+The wiki categories are kept in the table, so a block can be revised without
+the network, and the online update reports a tag whose categories changed.
+
+### Batches
+
+The table is reviewed in batches of about 100 tags, each committed on its own
+with its tests:
+
+1. Batch 1: the tags of your blocks and of your INCARs, the common ones, and
+   the three still to place.
+2. Following batches by block, most used first (electronic minimization,
+   magnetism, van der Waals, hybrid, …), about six in all.
+
+A reviewed tag has a block written in the table and a summary. The tests of a
+batch check that each of its tags has a block, a summary and a link, and that
+its type, default and allowed values match the wiki as recorded. One test
+counts the tags not reviewed yet: the number may only go down. A tag that
+appears on the wiki later is reported by the online update as "not reviewed
+yet".
+
+## Checks: errors and warnings that follow the wiki
+
+Messages are built from the cached wiki, never written in the code, so they
+change when the wiki does; a change of a note appears in the update report.
+Tag pages carry notes with a level: `{{{NB|warning|…}}}`, `{{{NB|important|…}}}`,
+`{{{NB|mind|…}}}`, `{{{NB|tip|…}}}`.
+
+| Level | When | From |
+|---|---|---|
+| error | a value of the wrong type, or not among the allowed ones | `TAGDEF` |
+| error | a tag the installed VASP does not have yet | a note such as "only available as of VASP.6.4.0", against the version of the install record |
+| warning | a tag set that has a `warning` note; marked as concerning your setting when the note names the value set (`{{{TAG|ML_MODE|select}}}` with `ML_MODE = select`) | the note, with its link |
+| warning | a tag that is not on the wiki (closest names suggested) | the table |
+| info | the `important`, `mind` and `tip` notes of the tags set | the notes |
+
+- `check = "warn" | "error" | "off"`, as in `gw_vasp_gen`: `error` stops
+  before writing on an error, `warn` reports, `off` does not check.
+  Default: `"warn"`.
+- Infos are written in the provenance file and shown on hover; they are
+  printed only with `notes = True` (default `False`).
+- A version is read from a note only when the note says it in a form the
+  parser knows ("as of VASP.x.y.z", "since VASP x.y"); another note stays a
+  plain warning. Each pattern has a test on a recorded note.
+- Combinations that no note states (one tag requiring another) go in a rules
+  file of the same form as the [known-issue rules](known-issues.qmd), each
+  with a link to the page saying so.
+
+## Online update
+
+The only sources are `https://vasp.at/wiki/api.php` (the MediaWiki API: JSON,
+never scraped HTML) and, for the Materials Project sets, `https://pypi.org`.
+
+- **Genuine site.** HTTPS with certificate validation; any other host, and a
+  redirect to another host, is refused. Responses must be JSON of the
+  expected shape and size.
+- **Plausible content.** Revision ids only increase; a tag that disappears,
+  a type or default that changes, a new or changed note are each listed; a
+  drop of more than 5 % of the tags marks the report as suspect.
+- **Nothing applied without you.** The update writes a report (new, removed,
+  changed tags and notes, not yet reviewed tags, outdated POTCAR
+  recommendations); `accept` applies it to your local copy. The shipped
+  table is changed only by a commit, after review.
+- **Cache.** `~/.cache/convinstallerpy/vasp/` (or `$CONVINSTALLER_CACHE`),
+  with the date and revision of every page. Compute nodes have no internet:
+  the cache is used offline, with a warning when it is older than
+  `max_age_days` (default 30). Build it on a login node or your computer.
+- **Rich hover.** After `accept`, a type stub is written in `typings/` of
+  your workspace (never committed; Pylance reads it before the package):
+  on your machine, the hover shows the full cached wiki text of each tag,
+  its notes and revision date.
+
+## POTCARs
+
+POTCARs are licensed: never shipped, never downloaded. Their folder is an
+input (`potcar_dir`, default `$VASP_PP_PATH`, as ASE).
+
+`potcars=` chooses them per element, from:
+
+- `"vasp"`: the current recommendation of the wiki page "Recommended
+  pseudopotentials" (`usage`: standard, many unoccupied, high accuracy;
+  `functional`: PBE or LDA), with valence, ENMAX and SHA-256.
+- `"materialsproject"`: the POTCARs of a pymatgen input set (`MPRelaxSet`,
+  `MP24RelaxSet`, …), with the INCAR differences from that set. pymatgen is
+  an optional dependency.
+- A **POTCAR profile**: a saved snapshot of a recommendation, kept for a whole
+  study so the POTCARs never change (`~/.config/convinstallerpy/vasp/potcar_profiles/`).
+  It records when it was made, from which source, revision and set.
+- A **POTCAR profile you write**: your own choice per element, saved in the
+  same format.
+
+A profile is compared with its source, or with another target, at every use:
+`[OK]`, or the differences (another potential, or the same name with another
+SHA-256: the POTCAR was updated), as a warning, an error, or not at all
+(`profile_mismatch = "warn" | "error" | "off"`, default `"warn"`). Each
+POTCAR written is hashed and compared with the recommended one.
+
+"POTCAR profile" is distinct from the machine profile of the installers.
+
+## Written files
+
+`write()` writes INCAR (in blocks), KPOINTS, POSCAR, POTCAR, and a provenance
+file `convinstallerpy_vasp.json` next to them: date, versions, the POTCAR
+choice (source, revision, SHA-256 written against recommended), the INCAR and
+its check, the k-points, and the differences with a Materials Project set when
+one was the source.
+
+## Reading outputs
+
+| Output | Files |
+|---|---|
+| Energies, forces, stress per ionic step | `vasprun.xml`, `OUTCAR` |
+| MD trajectories, restarted runs joined | `XDATCAR`, `vasprun.xml` |
+| Convergence and warnings: SCF stopped at NELM, ionic convergence, VASP's own warnings, timing | `OSZICAR`, `OUTCAR` |
+| VASP machine-learned force field | `ML_LOGFILE`, `ML_ABN`, `ML_FFN` |
+
+Values come back with ASE `Atoms` where a structure is involved.
+
+## Running
+
+**Install record.** Every build of the installers writes `install.toml`
+next to what it installed: code, version, executables (`vasp_std`,
+`vasp_gam`, `vasp_ncl`), backend (native or container), image path, and how
+to launch (`srun`, or `mpirun -np`). `vasp(install=...)` takes a record's name
+or path. For VASP installed otherwise (your existing `.sif` files), the user
+writes a record once; no path is ever in the code.
+
+- `run()` starts VASP on this machine with the record's launch command.
+- `write_job()` writes a Slurm job in the usual layout (`#!/usr/bin/bash -l`,
+  `--output=%x_%j.out`, a distinct job name, `START_DATE` / `END_DATE`,
+  `export OMP_NUM_THREADS=1`), with account and partitions from the machine
+  profile.
+
+## Testing
+
+- Unit tests of each reader on tiny excerpts trimmed from real outputs (a few
+  kB: two ionic steps, a few atoms), in `tests/fixtures/vasp/` only; full
+  outputs are never committed.
+- Tests of the wiki parsers on recorded API answers (a few tag pages, the
+  recommended pseudopotentials page), so no test needs the network.
+- A validation page reads the runs of `~/projects/data` (when present) with
+  our readers and with ASE's, and compares energies, forces and stresses: two
+  independent readers of the same file must agree exactly.
+- Running VASP is not tested on the development machine (no VASP there): the
+  commands and job files are.

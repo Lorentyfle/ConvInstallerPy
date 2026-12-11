@@ -33,10 +33,10 @@ In scope:
   pixi or from the package's own Apptainer image
   (`container/convinstallerpy.def`).
 
-Later versions (not designed yet, see [Later work](#later-work)):
+Second part (independent of the installers except for the install record):
 
-- Launcher classes `vasp()`, `lammps()`, `conquest()` that write inputs and
-  read outputs.
+- Classes `vasp()`, `lammps()`, `conquest()` that write inputs, read outputs
+  and run the code; VASP first ([specification](spec/vasp.qmd)).
 - A library of input keywords with their documentation, offline and online,
   shown by the editor when hovering a keyword.
 
@@ -119,11 +119,7 @@ The development machine has no GPU, no VASP source and no HPC, so:
 Recorded here so version 1 does not close doors; to be specified before any
 code is written.
 
-- **Launchers.** Whether `vasp()`, `lammps()` and `conquest()` build on ASE
-  (and pymatgen for parsing) or are standalone is open.
-- **Keyword documentation.** An offline snapshot shipped with the package,
-  and an online update from the official documentation of each code. The
-  online update must check that the site is the genuine one (pinned domains,
-  TLS certificate validation, and a review of changes before a new snapshot
-  replaces the old one) so a compromised site cannot inject content.
-  Hovering in VS Code would come from generated type stubs or docstrings.
+- **Launchers and keyword documentation.** Specified for VASP in
+  [VASP](spec/vasp.qmd): ASE `Atoms` in and out, our own writers and readers,
+  a keyword table with the INCAR blocks, checks built from the wiki, a
+  reviewed online update. LAMMPS and CONQUEST will follow the same pattern.

@@ -11,6 +11,7 @@ website:
           - spec/machine-profile.qmd
           - spec/known-issues.qmd
           - spec/recipes-and-backends.qmd
+          - spec/vasp.qmd
       - section: "Validation"
         contents: validation/*.qmd
 
