@@ -40,6 +40,23 @@ can be read without reading templates.
 - Test: `lmp -h` lists the requested packages; with Python, `import lammps`
   works; for each plugin, a tiny run with a test model.
 
+### Zeo++
+
+The pipeline's test code: C++ only, no MPI, no GPU, builds in about two
+minutes, and ships reference results.
+
+- Source: `https://www.zeoplusplus.org/zeo++-0.3.tar.gz` (version 0.3, 2017,
+  modified BSD licence). The site gives no checksum and links it over plain
+  HTTP: the recipe downloads it over HTTPS and checks the SHA-256 recorded in
+  the package (`a3db73ad…9faac`, the tarball of 2026-12-11).
+- Build: `make` in `voro++/src` (bundled Voro++), then `make` at the top. Both
+  Makefiles hard-code `g++`, so the compiler is passed on the command line
+  (`CXX=` for Voro++, `CC=` for Zeo++, whose `CC` is its C++ compiler). The
+  upstream flags are kept (`-O3` for Voro++, `-g` without optimisation for
+  Zeo++).
+- Test: `network` starts, and `network -ha -chan 1.5 EDI.cssr` gives exactly
+  the reference `UNITTEST/EDI.chan` of the sources.
+
 ### CONQUEST
 
 - Source: a release tag of `github.com/OrderNChemistry/conquest_release`.
