@@ -1,0 +1,79 @@
+---
+title: "Validation: Zeo++ builds"
+---
+
+Zeo++ is the pipeline's test code (see [Recipes and backends](../spec/recipes-and-backends.qmd)).
+A build is valid when it finishes: it checks the source tarball against its
+pinned SHA-256, and before finishing it runs `network -ha -chan 1.5 EDI.cssr`
+and requires the output to be identical to `UNITTEST/EDI.chan` of the
+sources.
+
+## Generated build folders
+
+Generated when this site renders, for each preset and the probe output
+recorded on that machine:
+
+```{python}
+import tempfile
+from pathlib import Path
+
+from convinstallerpy.build.generate import generate
+from convinstallerpy.machine.assemble import assemble_profile
+
+MACHINES = Path("../../tests/fixtures/machines")
+CASES = [("devvm", None), ("aicloud_login", "aicloud"), ("biocloud_login", "biocloud")]
+with tempfile.TemporaryDirectory() as folder:
+    for stem, preset in CASES:
+        profile = assemble_profile(
+            (MACHINES / f"{stem}.txt").read_text(), preset=preset
+        ).profile
+        generated = generate("zeopp", profile, Path(folder) / stem)
+        print(f"{stem}: {generated.backend}, {', '.join(generated.files)}")
+        for message in generated.messages:
+            print(f"    - {message}")
+```
+
+On AI Cloud the login node lacks curl in the recorded probe (first probe
+version) and the user has no admin rights, so the container is generated. A
+probe with the current script records curl.
+
+## Builds on the development VM
+
+Not executed when the site renders (they take minutes and need Apptainer).
+Run on 2026-12-11 on the development VM (Ubuntu 24.04, 2 CPUs, 7 GB, gcc 13.3,
+Apptainer with `--fakeroot`), with the files generated for it:
+
+```{.bash}
+bash build.sh                                    # native, PREFIX in a scratch folder
+apptainer build --fakeroot zeopp_0.3.sif zeopp.def
+```
+
+| Build | Time | SHA-256 | `EDI.chan` check | Smoke test |
+|---|---|---|---|---|
+| native `build.sh` | 41 s | OK | identical | OK |
+| Apptainer `.def` (ubuntu:24.04) | 2 min 11 s | OK | identical | OK (`%test`) |
+
+The Dockerfile is generated but not yet built: Docker is not usable on the
+VM (the BioCloud login node has Docker).
+
+## Reference results of the sources
+
+`UNITTEST/COMMANDS.txt` lists the commands that made the reference files. Run
+with the Apptainer build above:
+
+| Command | Result |
+|---|---|
+| `network -ha -chan 1.5 EDI.cssr` | identical to `EDI.chan` |
+| `network -ha -sa 1.2 1.2 2000 EDI.cssr` | identical to `EDI.sa` |
+| `network -ha -res EDI.cssr` | `4.88186 3.03748 4.88186`; reference `4.88186 3.03748 4.48031` |
+| `network -ha -res history_1000.cssr` | killed: out of memory on the 7 GB VM |
+
+**Open discrepancy.** The third column of `EDI.res` (diameter of the largest
+included sphere along the free path) is 4.88186 with this build, and also with
+a build by gcc 7.5 (Ubuntu 18.04), against 4.48031 in the reference file. The
+reference `EDI.chan` of the same sources gives 4.88186 for this quantity. The
+reference `EDI.res` most likely comes from an older Zeo++ version, but this is
+not confirmed: it is reported, not used as a check, and no tolerance was
+changed to hide it.
+
+The `history_1000` cases (a 50 Å cell) are to be run on a cluster node.
