@@ -127,6 +127,9 @@ class Tools:
     cmake: str = ""
     make: str = ""
     git: str = ""
+    curl: str = ""
+    """Downloads the sources of native builds."""
+
     python: str = ""
     """System Python; informative only (ConvInstallerPy brings its own)."""
 
@@ -240,6 +243,9 @@ class Container:
 
     stack_on: str = ""
     """Site image the stacked backend starts from."""
+
+    runtime: str = _choice("", ("", "apptainer", "singularity"))
+    """Command building and running images; "" = the one found by the probe."""
 
 
 @dataclass

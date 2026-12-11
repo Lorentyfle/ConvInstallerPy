@@ -456,6 +456,7 @@ def _detect_tools_runtimes(
         ("host.tools.cmake", "cmake", r"cmake version (\S+)"),
         ("host.tools.make", "make", r"GNU Make (\S+)"),
         ("host.tools.git", "git", r"git version (\S+)"),
+        ("host.tools.curl", "curl", r"curl (\S+)"),
         ("host.tools.python", "python3", r"Python (\S+)"),
         ("host.runtimes.apptainer", "apptainer", r"version (\S+)"),
         ("host.runtimes.singularity", "singularity", r"version (\S+)"),

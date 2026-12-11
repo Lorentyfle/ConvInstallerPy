@@ -13,6 +13,8 @@ model = "L40S"
 arch = "sm_89"
 
 [container]
+# The user's AI Cloud jobs build and run images with "singularity".
+runtime = "singularity"
 # Mount points created in the user's images so far.
 bind_dirs = ["/raw_data", "/projects", "/databases"]
 

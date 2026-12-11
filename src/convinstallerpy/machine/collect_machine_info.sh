@@ -76,6 +76,7 @@ run ldconfig        "ldconfig -p | grep -iE 'libopenblas|libblas|liblapack|libsc
 run cmake           "cmake --version | head -n 1"
 run make            "make --version | head -n 1"
 run git             "git --version"
+run curl            "curl --version | head -n 1"
 run python3         "command -v python3 && python3 --version"
 
 ## Module system (a shell function: needs a login shell, hence bash -l above)
