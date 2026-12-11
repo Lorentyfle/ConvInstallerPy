@@ -1,0 +1,78 @@
+---
+title: "Validation: INCAR writer and checks"
+---
+
+The INCAR writer and the checks ([VASP](../spec/vasp.qmd)) are run here on
+real INCAR files: those of the calculations in the data folder
+(`$CONVINSTALLER_VASP_DATA`, default `~/projects/data`), written by ml_dft_gw's
+`gw_vasp_gen` for published studies. The folder is not in the repository;
+where it is absent (CI), this page says so and checks nothing.
+
+For each distinct INCAR:
+
+1. it is read into an `Incar` (tags of the wiki) and extra tags;
+2. it is written again, in blocks, and read back: every value must be the
+   same, and the tags the same (nothing added, nothing lost);
+3. it is checked, for VASP 6.4.3 (the version of the AI Cloud container): no
+   error is allowed, since these inputs ran.
+
+```{python}
+#| output: asis
+import os
+from pathlib import Path
+
+from convinstallerpy.vasp.check import check_incar, format_issues
+from convinstallerpy.vasp.incar_file import (
+    incar_from_text,
+    incar_text,
+    incar_values,
+    parse_incar_text,
+)
+
+DATA = Path(os.environ.get("CONVINSTALLER_VASP_DATA", Path.home() / "projects" / "data"))
+VERSION = "6.4.3"
+
+files = sorted(DATA.rglob("INCAR")) if DATA.is_dir() else []
+distinct: dict[str, Path] = {}
+for path in files:
+    distinct.setdefault(path.read_text(), path)
+
+if not distinct:
+    print(f"No INCAR under {DATA}: nothing checked here.")
+else:
+    print(f"{len(files)} INCAR files under the data folder, {len(distinct)} distinct.\n")
+    print("| INCAR | tags | extra | written tags | errors | warnings |")
+    print("|---|---|---|---|---|---|")
+    for text, path in distinct.items():
+        incar, extra = incar_from_text(text)
+        written = incar_text(incar, extra=extra)
+        again, extra_again = incar_from_text(written)
+        assert again == incar, path
+        assert extra_again == extra, path
+        original = set(parse_incar_text(text))
+        assert set(parse_incar_text(written)) == original, path
+        issues = check_incar(incar, extra=extra, vasp_version=VERSION)
+        errors = [issue for issue in issues if issue.level == "error"]
+        warnings = [issue for issue in issues if issue.level == "warning"]
+        assert not errors, format_issues(errors)
+        name = path.parent.relative_to(DATA)
+        print(
+            f"| `{name}` | {len(incar_values(incar))} | {', '.join(extra) or '-'} "
+            f"| {len(original)} | {len(errors)} | {len(warnings)} |"
+        )
+```
+
+A warning is expected for `LCLIMB` (NEB runs): it is a tag of the VTST
+extension of VASP, not of the VASP wiki, and is written under `# Others`.
+
+## One INCAR, rewritten
+
+The first of them, as the writer writes it: blocks in the order of a
+calculation, only the blocks with a tag set.
+
+```{python}
+if distinct:
+    first_text = next(iter(distinct))
+    incar, extra = incar_from_text(first_text)
+    print(incar_text(incar, extra=extra))
+```

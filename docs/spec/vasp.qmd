@@ -231,9 +231,9 @@ Tag pages carry notes with a level: `{{{NB|warning|…}}}`, `{{{NB|important|…
 
 | Level | When | From |
 |---|---|---|
-| error | a value of the wrong type, or not among the allowed ones | `TAGDEF` |
+| error | a value of the wrong type, not among the allowed ones, or breaking the type's condition (`>0`, `0≤x≤1`; a named value such as `ISMEAR = 0` is not held to the condition of the typed form) | `TAGDEF` |
 | error | a tag the installed VASP does not have yet | a note such as "only available as of VASP.6.4.0", against the version of the install record |
-| warning | a tag set that has a `warning` note; marked as concerning your setting when the note names the value set (`{{{TAG|ML_MODE|select}}}` with `ML_MODE = select`) | the note, with its link |
+| warning | a tag set that has a `warning` note; marked as concerning your setting when the note names the value set (`{{{TAG|ML_MODE|select}}}` with `ML_MODE = select`); a note naming only other values is an info | the note, with its link |
 | warning | a tag that is not on the wiki (closest names suggested) | the table |
 | info | the `important`, `mind` and `tip` notes of the tags set | the notes |
 
@@ -301,6 +301,20 @@ SHA-256: the POTCAR was updated), as a warning, an error, or not at all
 POTCAR written is hashed and compared with the recommended one.
 
 "POTCAR profile" is distinct from the machine profile of the installers.
+
+## Writing and reading the INCAR
+
+- Values are written as given: booleans as `.TRUE.`/`.FALSE.`, numbers with
+  Python's `repr` (no digit lost: `1e-06`, `0.3333333333333333`), lists
+  space-separated, no `n*x` compression.
+- `=` is aligned within each block; SYSTEM comes first without a comment.
+- Tags that are not on the wiki (VTST's `LCLIMB`, `IOPT`) are given in
+  `extra` and written under `# Others`; a wiki tag given there is refused
+  (it belongs in `Incar`).
+- Reading is the inverse (`read_incar`): `n*x` repetitions expanded, `#` and
+  `!` comments and `;` handled, values typed by the table. A real read back
+  becomes a float (`ENCUT = 600` is read as `600.0`), the same value for
+  VASP.
 
 ## Written files
 
