@@ -75,7 +75,49 @@ order below. Every tag has exactly one block; a tag in no block is written
 under `# Others`, and once all batches are done (below) `Others` must stay
 empty.
 
-### Proposed blocks
+**Only blocks with a tag set are written.** A block none of whose tags is
+set in the `Incar` is left out entirely, comment included; `Others` too. An
+MD run with a machine-learned force field gives, for example:
+
+```
+  SYSTEM = Li2O_npt_600K
+# Essential
+  ISTART = 0
+  ENCUT  = 520
+  GGA    = PE
+# Electronic minimization and mixing
+  ISMEAR = 0
+  ALGO   = Fast
+# Loops or thresholds
+  NELM   = 60
+  EDIFF  = 1e-06
+  SIGMA  = 0.05
+# Molecular dynamics
+  IBRION = 0
+  MDALGO = 3
+  NSW    = 1000
+  POTIM  = 1.0
+  TEBEG  = 600
+# Langevin
+  LANGEVIN_GAMMA = 10 10
+  PMASS  = 1000
+# Machine Learning
+  ML_LMLFF = .TRUE.
+  ML_MODE  = train
+# Parallelisation and efficiency
+  NCORE  = 4
+  KPAR   = 2
+# Charge density and output files
+  LCHARG = .FALSE.
+  LWAVE  = .FALSE.
+```
+
+### Proposed blocks, in the order of the file
+
+The order follows a calculation: what it is, the Hamiltonian, the electronic
+ground state, the ions, the properties computed from the ground state,
+methods beyond DFT, then the technical settings that do not change the
+result. Within a block, tags keep the order in which they were given.
 
 Counts are the tags each block would receive from the wiki categories alone
 (wiki of 2026-12-11, 614 INCAR tag pages), before your hand-picked tags are
@@ -84,40 +126,54 @@ tags listed in them take precedence over the wiki.
 
 | # | Block | Tags | Wiki categories |
 |---|---|---|---|
+| | **What the calculation is** | | |
 | 1 | First *(yours)* | SYSTEM | none |
 | 2 | Essential *(yours)* | ISTART, ENCUT, GGA (`xc`), ISYM | hand-picked |
-| 3 | Parallelisation and efficiency *(yours)* | NCORE, KPAR, ALGO, PREC; 21 from the wiki | Parallelization; Performance, Memory |
-| 4 | Loops or thresholds *(yours)* | NELM, EDIFF, EDIFFG, SIGMA | hand-picked |
-| 5 | Molecular dynamics *(yours)* | IBRION, MDALGO, ISIF, POTIM, NSW, NBLOCK, TEBEG, TEEND; 17 from the wiki | Molecular dynamics |
-| 6 | Nose-Hoover *(yours)* | SMASS, VALUE_MAX, VALUE_MIN | hand-picked |
-| 7 | Langevin *(yours)* | LANGEVIN_GAMMA, LANGEVIN_GAMMA_L, PMASS, PSTRESS | hand-picked |
-| 8 | Machine Learning *(yours)* | ML_LMLFF, ML_MODE, ML_MCONF, ML_MB; 72 from the wiki | Machine-learned force fields |
-| 9 | Electronic minimization and mixing | 43 | Electronic minimization, Density mixing, Electronic occupancy |
-| 10 | Ionic relaxation | 13 | Ionic minimization, Forces |
-| 11 | Thermostats and ensembles | 12 | Thermostats, Ensembles, Ensemble properties |
-| 12 | Symmetry and k-points | 11 | Symmetry, Crystal momentum |
-| 13 | PAW and POTCAR | 19 | Projector-augmented-wave method, Pseudopotentials, POTCAR tag, Potential |
-| 14 | Exchange-correlation | 13 | Exchange-correlation functionals |
-| 15 | Van der Waals | 54 | Van der Waals functionals |
-| 16 | Hybrid functionals | 36 | Hybrid functionals |
-| 17 | DFT+U and strong correlation | 7 | DFT+U, Strongly correlated electrons |
-| 18 | Magnetism and spin-orbit | 19 | Magnetism, Noncollinear magnetism, Spin spirals, Spin-orbit coupling |
-| 19 | Charge density and output files | 14 | Charge density, Files; LSYNCH5, LWAVEH5 by hand |
-| 20 | Density of states and bands | 13 | Density of states, Band structure, Electronic ground-state properties |
-| 21 | Advanced MD sampling | 24 | Advanced molecular-dynamics sampling |
-| 22 | Transition states (NEB, dimer) | 11 | Transition states |
-| 23 | Electrostatics, surfaces and molecules | 12 | Electrostatics, 2D materials, Molecules, Electrochemistry |
-| 24 | Phonons | 15 | Phonons |
-| 25 | Electron-phonon | 61 | Electron-phonon interactions |
-| 26 | Linear response and dielectric | 14 | Linear response, Dielectric properties, Berry phases |
-| 27 | Core-level spectroscopy (XAS) | 9 | XAS |
-| 28 | NMR and EFG | 22 | NMR |
-| 29 | Wannier functions | 13 | Wannier functions |
-| 30 | BSE and optical spectra | 19 | Bethe-Salpeter equations |
-| 31 | GW, RPA and MP2 | 35 | GW, Low-scaling GW and RPA, ACFDT, MP2, Constrained RPA, Many-body perturbation theory |
+| | **Hamiltonian** | | |
+| 3 | PAW and POTCAR | 19 | Projector-augmented-wave method, Pseudopotentials, POTCAR tag, Potential |
+| 4 | Exchange-correlation | 13 | Exchange-correlation functionals |
+| 5 | Hybrid functionals | 36 | Hybrid functionals |
+| 6 | DFT+U and strong correlation | 7 | DFT+U, Strongly correlated electrons |
+| 7 | Van der Waals | 54 | Van der Waals functionals |
+| 8 | Magnetism and spin-orbit | 19 | Magnetism, Noncollinear magnetism, Spin spirals, Spin-orbit coupling |
+| 9 | Electrostatics, surfaces and molecules | 12 | Electrostatics, 2D materials, Molecules, Electrochemistry |
+| | **Electronic ground state** | | |
+| 10 | Symmetry and k-points | 11 | Symmetry, Crystal momentum |
+| 11 | Electronic minimization and mixing | 43 | Electronic minimization, Density mixing, Electronic occupancy |
+| 12 | Loops or thresholds *(yours)* | NELM, EDIFF, EDIFFG, SIGMA | hand-picked |
+| | **Ions** | | |
+| 13 | Ionic relaxation | 13 | Ionic minimization, Forces |
+| 14 | Molecular dynamics *(yours)* | IBRION, MDALGO, ISIF, POTIM, NSW, NBLOCK, TEBEG, TEEND; 17 from the wiki | Molecular dynamics |
+| 15 | Thermostats and ensembles | 12 | Thermostats, Ensembles, Ensemble properties |
+| 16 | Nose-Hoover *(yours)* | SMASS, VALUE_MAX, VALUE_MIN | hand-picked |
+| 17 | Langevin *(yours)* | LANGEVIN_GAMMA, LANGEVIN_GAMMA_L, PMASS, PSTRESS | hand-picked |
+| 18 | Advanced MD sampling | 24 | Advanced molecular-dynamics sampling |
+| 19 | Machine Learning *(yours)* | ML_LMLFF, ML_MODE, ML_MCONF, ML_MB; 72 from the wiki | Machine-learned force fields |
+| 20 | Transition states (NEB, dimer) | 11 | Transition states |
+| 21 | Phonons | 15 | Phonons |
+| | **Properties of the ground state** | | |
+| 22 | Density of states and bands | 13 | Density of states, Band structure, Electronic ground-state properties |
+| 23 | Linear response and dielectric | 14 | Linear response, Dielectric properties, Berry phases |
+| 24 | Electron-phonon | 61 | Electron-phonon interactions |
+| 25 | NMR and EFG | 22 | NMR |
+| 26 | Core-level spectroscopy (XAS) | 9 | XAS |
+| 27 | Wannier functions | 13 | Wannier functions |
+| | **Beyond DFT** | | |
+| 28 | GW, RPA and MP2 | 35 | GW, Low-scaling GW and RPA, ACFDT, MP2, Constrained RPA, Many-body perturbation theory |
+| 29 | BSE and optical spectra | 19 | Bethe-Salpeter equations |
+| | **Technical** (no effect on the result) | | |
+| 30 | Parallelisation and efficiency *(yours)* | NCORE, KPAR, ALGO, PREC; 21 from the wiki | Parallelization; Performance, Memory |
+| 31 | Charge density and output files | 14 | Charge density, Files; LSYNCH5, LWAVEH5 by hand |
 | 32 | Python plugins | 9 | the `PLUGINS/…` tags, by hand |
 | 33 | General | 3 | VASP, Howto, Installation, Calculation setup |
 | — | Others | 0 | what no rule or batch has placed |
+
+The bold rows group the blocks in this page only; they are not written in
+the INCAR.
+
+Two of your tags do change the result although they sit in a technical block:
+ALGO and PREC. They stay where you put them unless you move them; ALGO would
+otherwise go to electronic minimization and PREC to PAW and POTCAR.
 
 Still to place by reading their pages: LTAU, MAXDIS, EWALD_CUTOFF (their only
 category is "INCAR tag").
@@ -128,7 +184,8 @@ category is "INCAR tag").
    batch).
 2. Otherwise, from its wiki categories: a tag usually has several (IBRION:
    ionic minimization, molecular dynamics, phonons, transition states), and
-   the first block in this order that contains one of them wins:
+   the first block in this order (a priority order, not the order of the
+   file) that contains one of them wins:
    electronic minimization, ionic relaxation, thermostats, molecular
    dynamics, parallelisation, density of states, magnetism, symmetry, PAW,
    van der Waals, hybrid, DFT+U, exchange-correlation, files, machine
