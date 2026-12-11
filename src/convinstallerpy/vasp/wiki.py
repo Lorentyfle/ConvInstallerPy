@@ -36,6 +36,22 @@ VASP.6.4.0."). Notes about one value ("This option ...") or heading a list
 
 
 @dataclass(frozen=True)
+class WikiPage:
+    """A tag page as downloaded from the wiki's API."""
+
+    title: str
+    revision: int
+    """Revision id of the page (only ever increases on the wiki)."""
+
+    timestamp: str
+    """Date of that revision (ISO 8601)."""
+
+    categories: tuple[str, ...]
+    wikitext: str
+    """Source text of the page."""
+
+
+@dataclass(frozen=True)
 class TagType:
     """A type accepted by a tag, as the wiki writes it."""
 
@@ -351,6 +367,21 @@ def parse_notes(wikitext: str, tag: str) -> list[Note]:
     return notes
 
 
+def description(wikitext: str) -> str:
+    """The "Description:" line of a tag page, as plain text.
+
+    Args:
+        wikitext: Page source.
+
+    Returns:
+        The description, or "" if the page has none.
+    """
+    match: re.Match[str] | None = re.search(r"Description:([^\n]*)", wikitext)
+    if match is None:
+        return ""
+    return plain(match.group(1))
+
+
 def since_version(wikitext: str) -> str | None:
     """First VASP version that has the tag, when the page states it.
 
@@ -395,3 +426,21 @@ def _version_key(version: str) -> tuple[int, ...]:
     """
     key: tuple[int, ...] = tuple(int(part) for part in version.split("."))
     return key
+
+
+def version_older(version: str, since: str) -> bool:
+    """Whether a VASP version is older than another.
+
+    Args:
+        version: e.g. "6.4.3".
+        since: e.g. "6.5" (missing parts count as 0).
+
+    Returns:
+        True if version < since.
+    """
+    left: list[int] = [int(part) for part in re.findall(r"\d+", version)]
+    right: list[int] = [int(part) for part in re.findall(r"\d+", since)]
+    length: int = max(len(left), len(right))
+    left += [0] * (length - len(left))
+    right += [0] * (length - len(right))
+    return left < right
