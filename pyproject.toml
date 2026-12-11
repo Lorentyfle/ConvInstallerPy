@@ -1,10 +1,10 @@
 [project]
-name = "mypackage"
+name = "convinstallerpy"
 version = "0.1.0"
-description = "One sentence on what the package does."
+description = "Install VASP, LAMMPS (with ML force fields) and CONQUEST on any machine, natively or in containers."
 readme = "README.md"
 requires-python = ">= 3.12"
-dependencies = ["numpy"]
+dependencies = []
 
 [dependency-groups]
 dev = ["pytest", "hypothesis", "ruff", "mypy"]
@@ -32,7 +32,7 @@ pyyaml = "*"
 matplotlib = "*"
 
 [tool.pixi.pypi-dependencies]
-mypackage = { path = ".", editable = true }
+convinstallerpy = { path = ".", editable = true }
 
 [tool.pixi.environments]
 default = { features = ["dev"] }
