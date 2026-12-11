@@ -1,0 +1,4615 @@
+# INCAR tags of the VASP wiki (docs/spec/vasp.qmd, Keyword library).
+# Facts from the wiki: types, condition, allowed, default, since,
+# wiki_categories, url, revision. By hand: block, summary, batch.
+# After a change: CONVINSTALLER_UPDATE_SNAPSHOTS=1 pixi run test
+# regenerates src/convinstallerpy/vasp/incar.py.
+
+[tags.SYSTEM]
+types = ["string"]
+default = "unknown system"
+url = "https://vasp.at/wiki/index.php/SYSTEM"
+revision = 27057
+block = "First"
+summary = "Title of the calculation: only copied to the outputs, to recognise the run."
+batch = 1
+
+[tags.ISTART]
+allowed = [["0"], ["1"], ["2"], ["3"]]
+default = "1 if a WAVECAR file exists; 0 else"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/ISTART"
+revision = 37120
+block = "Essential"
+summary = "Whether VASP starts from WAVECAR: 0 no, 1 yes (constant cutoff), 2 yes (constant basis set), 3 yes (full restart)."
+batch = 1
+
+[tags.ENCUT]
+types = ["real"]
+default = "largest ENMAX in the POTCAR file"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/ENCUT"
+revision = 26956
+block = "Essential"
+summary = "Plane-wave cutoff energy (eV), the size of the basis set; keep it the same in calculations you compare."
+batch = 1
+
+[tags.GGA]
+types = ["string"]
+default = "The functional specified by LEXCH in the POTCAR if METAGGA and XC are also not specified."
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/GGA"
+revision = 34546
+block = "Essential"
+summary = "LDA or GGA exchange-correlation functional (PE: PBE, PS: PBEsol, ...); default: the functional of the POTCAR."
+batch = 1
+
+[tags.ISYM]
+allowed = [["-1"], ["0"], ["1"], ["2"], ["3"]]
+default = "1 if VASP runs with USPPs; 3 if LHFCALC=.TRUE.; 2 else"
+wiki_categories = ["Memory", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/ISYM"
+revision = 26986
+block = "Essential"
+summary = "Use of symmetry: -1 none at all, 0 only k and -k (usual in MD), 1 to 3 the symmetry of the structure."
+batch = 1
+
+[tags.PREC]
+allowed = [["Normal"], ["Single"], ["SingleN"], ["Accurate"], ["Low"], ["Medium"], ["High"]]
+default = "Medium for VASP.4.X; Normal since VASP.5.X"
+wiki_categories = ["Memory", "Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/PREC"
+revision = 31482
+block = "PAW and POTCAR"
+summary = "Precision mode: sets the default FFT grids and cutoffs (Normal or Accurate for production, Low for tests)."
+batch = 1
+
+[tags.LREAL]
+allowed = [[".FALSE."], ["Auto", "A"], ["On", "O"], [".TRUE."]]
+default = ".FALSE."
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/LREAL"
+revision = 27291
+block = "PAW and POTCAR"
+summary = "Projectors in real space (Auto: faster for large cells, small errors) or reciprocal space (.FALSE.: exact)."
+batch = 1
+
+[tags.ENAUG]
+types = ["real"]
+default = "largest EAUG read from the POTCAR file"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/ENAUG"
+revision = 26953
+block = "PAW and POTCAR"
+summary = "Cutoff (eV) of the plane-wave representation of the augmentation charges."
+batch = 1
+
+[tags.ADDGRID]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/ADDGRID"
+revision = 35979
+block = "PAW and POTCAR"
+summary = "Extra fine grid for the augmentation charges, which can reduce noise in the forces."
+batch = 1
+
+[tags.LMAXPAW]
+types = ["integer"]
+default = "2l max, where l max is the maximum angular quantum number of the PAW partial waves in the POTCAR file."
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/LMAXPAW"
+revision = 32795
+
+[tags.LNOAUGXC]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+since = "6.5.0"
+wiki_categories = ["Exchange-correlation functionals", "Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/LNOAUGXC"
+revision = 37789
+
+[tags.NGX]
+types = ["integer"]
+default = "set in accordance with PREC and ENCUT"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/NGX"
+revision = 26990
+
+[tags.NGXF]
+types = ["integer"]
+default = "set in accordance with PREC, NGX, ENCUT and ENAUG"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/NGXF"
+revision = 26995
+
+[tags.NGY]
+types = ["integer"]
+default = "set in accordance with PREC and ENCUT"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/NGY"
+revision = 26991
+
+[tags.NGYF]
+types = ["integer"]
+default = "set in accordance with PREC, NGY, ENCUT and ENAUG"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/NGYF"
+revision = 26997
+
+[tags.NGZ]
+types = ["integer"]
+default = "set in accordance with PREC and ENCUT"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/NGZ"
+revision = 26992
+
+[tags.NGZF]
+types = ["integer"]
+default = "set in accordance with PREC, NGZ, ENCUT and ENAUG"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/NGZF"
+revision = 26998
+
+[tags.POMASS]
+types = ["real array"]
+default = "values read from POTCAR"
+wiki_categories = ["POTCAR tag", "Pseudopotentials"]
+url = "https://vasp.at/wiki/index.php/POMASS"
+revision = 26981
+
+[tags.QMAXFOCKAE]
+types = ["real array"]
+default = "0"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/QMAXFOCKAE"
+revision = 37846
+
+[tags.ROPT]
+types = ["real array"]
+condition = ", one entry for each species on the {{FILE|POTCAR}} file"
+default = "-5E-4 if LREAL=Auto and PREC=Normal; -5E-4 if LREAL=Auto and PREC=Single or SingleN; -2.5E-4 if LREAL=Auto and PREC=Accurate; -0.01 if LREAL=Auto and PREC=Low; -0.002 if LREAL=Auto and PREC=Medium; -4E-4 if LREAL=Auto and PREC=High"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/ROPT"
+revision = 27293
+
+[tags.VCA]
+types = ["real array"]
+default = "read from the POTCAR file"
+wiki_categories = ["Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/VCA"
+revision = 36620
+
+[tags.METAGGA]
+types = ["string"]
+default = "The functional specified by LEXCH in the POTCAR if GGA and XC are also not specified."
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/METAGGA"
+revision = 35874
+block = "Exchange-correlation"
+summary = "Meta-GGA exchange-correlation functional (SCAN, R2SCAN, ...), used instead of GGA."
+batch = 1
+
+[tags.LASPH]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/LASPH"
+revision = 35705
+block = "Exchange-correlation"
+summary = "Non-spherical gradient corrections inside the PAW spheres; advised for DFT+U, hybrids, meta-GGAs and vdW-DF."
+batch = 1
+
+[tags.LTAU]
+allowed = [[".True."], [".False."]]
+default = ".False.; .True. if the XC functional depends on the kinetic energy density (see metaGGAs)."
+url = "https://vasp.at/wiki/index.php/LTAU"
+revision = 37116
+block = "Exchange-correlation"
+summary = "Compute (and write) the kinetic energy density even when the functional does not need it."
+batch = 1
+
+[tags.CMBJ]
+types = ["real (array)"]
+default = "calculated self-consistently"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/CMBJ"
+revision = 29388
+
+[tags.CMBJA]
+types = ["real"]
+default = "−0.012 if METAGGA=MBJ; 0.488 if METAGGA=LMBJ"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/CMBJA"
+revision = 29389
+
+[tags.CMBJB]
+types = ["real"]
+default = "1.023 if METAGGA=MBJ; 0.5 if METAGGA=LMBJ"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/CMBJB"
+revision = 29390
+
+[tags.CMBJE]
+types = ["real"]
+default = "0.5"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/CMBJE"
+revision = 29398
+
+[tags.LMAXTAU]
+types = ["integer"]
+default = "6 if LASPH=.TRUE.; 0 else"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/LMAXTAU"
+revision = 29387
+
+[tags.LTBOUNDLIBXC]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/LTBOUNDLIBXC"
+revision = 29391
+
+[tags.RSMBJ]
+types = ["real"]
+default = "7"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/RSMBJ"
+revision = 29399
+
+[tags.SMBJ]
+types = ["real"]
+default = "2"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/SMBJ"
+revision = 29400
+
+[tags.VOSKOWN]
+allowed = [["0"], ["1"]]
+default = "0"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/VOSKOWN"
+revision = 17005
+
+[tags.XC]
+allowed = [["Combination of functionals"]]
+default = "GGA if the GGA tag is used; METAGGA if the METAGGA tag is used; The functional specified by LEXCH in the POTCAR file if neither GGA nor METAGGA is used"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/XC"
+revision = 34547
+
+[tags.LHFCALC]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LHFCALC"
+revision = 38320
+block = "Hybrid functionals"
+summary = "Switch on Hartree-Fock / hybrid functional calculations."
+batch = 1
+
+[tags.AEXX]
+types = ["real"]
+default = "0.25 if LHFCALC=.TRUE. .AND. LRHFCALC=.FALSE.; 1 if LRHFCALC=.TRUE.; 0 if LHFCALC=.FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/AEXX"
+revision = 33504
+block = "Hybrid functionals"
+summary = "Fraction of exact (Hartree-Fock) exchange of a hybrid functional (0.25 in PBE0 and HSE)."
+batch = 1
+
+[tags.HFSCREEN]
+types = ["real"]
+default = "0 (none)"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/HFSCREEN"
+revision = 31117
+block = "Hybrid functionals"
+summary = "Range-separation parameter (1/Angstrom) of screened hybrids (0.2 in HSE06); 0: unscreened."
+batch = 1
+
+[tags.AGGAC]
+types = ["real"]
+default = "1.0 if LHFCALC=.FALSE. or AEXX\\neq1.0; 0.0 if LHFCALC=.TRUE. and AEXX=1.0"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/AGGAC"
+revision = 23577
+
+[tags.AGGAX]
+types = ["real"]
+default = "1.0-AEXX if LHFCALC=.TRUE.; 1.0 if LHFCALC=.FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/AGGAX"
+revision = 24206
+
+[tags.ALDAC]
+types = ["real"]
+default = "1.0 if LHFCALC=.FALSE. or AEXX\\neq1.0; 0.0 if LHFCALC=.TRUE. and AEXX=1.0"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/ALDAC"
+revision = 23561
+
+[tags.ALDAX]
+types = ["real"]
+default = "1.0-AEXX if LHFCALC=.TRUE.; 1.0 if LHFCALC=.FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/ALDAX"
+revision = 24207
+
+[tags.AMGGAC]
+types = ["real"]
+default = "1.0 if LHFCALC=.FALSE. or AEXX\\neq1.0; 0.0 if LHFCALC=.TRUE. and AEXX=1.0"
+since = "6.4.0"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/AMGGAC"
+revision = 25514
+
+[tags.AMGGAX]
+types = ["real"]
+default = "1.0-AEXX if LHFCALC=.TRUE.; 1.0 if LHFCALC=.FALSE."
+since = "6.4.0"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/AMGGAX"
+revision = 25513
+
+[tags.BEXX]
+types = ["real"]
+default = "1 if LHFCALC=.TRUE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/BEXX"
+revision = 34283
+
+[tags.ENCUTFOCK]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/ENCUTFOCK"
+revision = 21508
+
+[tags.EVENONLY]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/EVENONLY"
+revision = 21679
+
+[tags.FOCKCORR]
+allowed = [["1"], ["2"]]
+default = "2 if LMAXFOCKAE>0; 1 else"
+since = "6.3.1"
+wiki_categories = ["Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/FOCKCORR"
+revision = 22327
+
+[tags.HFALPHA]
+types = ["real"]
+default = "6/sqrt(ENMAX)/(2π) if HFRCUT is 0"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/HFALPHA"
+revision = 21505
+
+[tags.HFLMAX]
+types = ["integer"]
+default = "4"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/HFLMAX"
+revision = 16750
+
+[tags.HFRCUT]
+types = ["real"]
+default = "0"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/HFRCUT"
+revision = 21504
+
+[tags.LFOCKACE]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LFOCKACE"
+revision = 38071
+
+[tags.LFOCKAEDFT]
+types = ["logical"]
+default = "False most calculations; True optimized-potential methods with shape restoration active"
+wiki_categories = ["Exchange-correlation functionals", "GW", "Hybrid functionals", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LFOCKAEDFT"
+revision = 37847
+
+[tags.LIBXC1]
+types = ["string"]
+condition = "or [integer]"
+since = "6.3.0"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LIBXC1"
+revision = 34548
+
+[tags.LIBXC1_Pn]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LIBXC1_Pn"
+revision = 34552
+
+[tags.LIBXC2]
+types = ["string"]
+condition = "or [integer]"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LIBXC2"
+revision = 34550
+
+[tags.LIBXC2_Pn]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LIBXC2_Pn"
+revision = 34355
+
+[tags.LMAXFOCK]
+types = ["integer"]
+default = "4"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LMAXFOCK"
+revision = 17785
+
+[tags.LMAXFOCKAE]
+types = ["integer"]
+default = "-1 DFT, Hartree-Fock; 4 post-DFT methods"
+wiki_categories = ["ACFDT", "Exchange-correlation functionals", "GW", "Hybrid functionals", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LMAXFOCKAE"
+revision = 37853
+
+[tags.LMODELHF]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LMODELHF"
+revision = 34378
+
+[tags.LRHFCALC]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LRHFCALC"
+revision = 34131
+
+[tags.LTHOMAS]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/LTHOMAS"
+revision = 34304
+
+[tags.NKRED]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Exchange-correlation functionals", "GW", "Hybrid functionals", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NKRED"
+revision = 21675
+
+[tags.NKREDX]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/NKREDX"
+revision = 21676
+
+[tags.NKREDY]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/NKREDY"
+revision = 21677
+
+[tags.NKREDZ]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/NKREDZ"
+revision = 21678
+
+[tags.NMAXFOCKAE]
+allowed = [["1"], ["2"]]
+default = "1"
+wiki_categories = ["ACFDT", "Exchange-correlation functionals", "GW", "Hybrid functionals", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NMAXFOCKAE"
+revision = 37849
+
+[tags.ODDONLY]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "GW", "Hybrid functionals", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/ODDONLY"
+revision = 21680
+
+[tags.PRECFOCK]
+allowed = [["Normal"], ["Accurate"], ["Fast"], ["Medium"], ["Single"], ["Low"]]
+default = "Fast for RPAR calculations; Single if PREC=Single or SingleN; Normal else"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/PRECFOCK"
+revision = 34420
+
+[tags.XC_C]
+types = ["real array"]
+default = "1.0*NXC"
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/XC_C"
+revision = 34353
+
+[tags.XCm_Pn]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
+url = "https://vasp.at/wiki/index.php/XCm_Pn"
+revision = 34551
+
+[tags.LDAU]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["DFT+U", "Exchange-correlation functionals", "Strongly correlated electrons"]
+url = "https://vasp.at/wiki/index.php/LDAU"
+revision = 36499
+block = "DFT+U and strong correlation"
+summary = "Switch on DFT+U."
+batch = 1
+
+[tags.LDAUTYPE]
+allowed = [["1"], ["2"], ["4"]]
+default = "2"
+wiki_categories = ["DFT+U", "Exchange-correlation functionals", "Strongly correlated electrons"]
+url = "https://vasp.at/wiki/index.php/LDAUTYPE"
+revision = 36503
+block = "DFT+U and strong correlation"
+summary = "DFT+U variant: 1 Liechtenstein, 2 Dudarev (only U - J matters), 4 Liechtenstein without exchange splitting."
+batch = 1
+
+[tags.LDAUL]
+types = ["integer array"]
+default = "NTYP*2"
+wiki_categories = ["DFT+U", "Exchange-correlation functionals", "Strongly correlated electrons"]
+url = "https://vasp.at/wiki/index.php/LDAUL"
+revision = 36501
+block = "DFT+U and strong correlation"
+summary = "Angular momentum that gets the U, per species (-1 none, 1 p, 2 d, 3 f)."
+batch = 1
+
+[tags.LDAUU]
+types = ["real array"]
+default = "NTYP*0.0"
+wiki_categories = ["DFT+U", "Exchange-correlation functionals", "Strongly correlated electrons"]
+url = "https://vasp.at/wiki/index.php/LDAUU"
+revision = 36504
+block = "DFT+U and strong correlation"
+summary = "Effective on-site Coulomb interaction U (eV), per species."
+batch = 1
+
+[tags.LDAUJ]
+types = ["real array"]
+default = "NTYP*0.0"
+wiki_categories = ["DFT+U", "Exchange-correlation functionals", "Strongly correlated electrons"]
+url = "https://vasp.at/wiki/index.php/LDAUJ"
+revision = 36500
+block = "DFT+U and strong correlation"
+summary = "Effective on-site exchange interaction J (eV), per species."
+batch = 1
+
+[tags.LDAUPRINT]
+allowed = [["0"], ["1"]]
+default = "0"
+wiki_categories = ["DFT+U", "Exchange-correlation functionals", "Strongly correlated electrons"]
+url = "https://vasp.at/wiki/index.php/LDAUPRINT"
+revision = 36502
+block = "DFT+U and strong correlation"
+summary = "Verbosity of DFT+U: 1 also writes the occupation matrices."
+batch = 1
+
+[tags.NTARGET_STATES]
+types = ["integer array"]
+wiki_categories = ["Constrained-random-phase approximation", "Many-body perturbation theory", "Strongly correlated electrons", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/NTARGET_STATES"
+revision = 36496
+
+[tags.IVDW]
+types = ["integer"]
+default = "0 (no correction)"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/IVDW"
+revision = 34375
+block = "Van der Waals"
+summary = "Dispersion correction: 0 none, 11 DFT-D3 (zero damping), 12 DFT-D3 (Becke-Johnson), 4 dDsC, 20 Tkatchenko-Scheffler, ..."
+batch = 1
+
+[tags.ALPHA_VDW]
+types = ["real"]
+default = "0.94950 for IVDW_NL=3 or; 0.28248 for IVDW_NL=4"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/ALPHA_VDW"
+revision = 24421
+
+[tags.BPARAM]
+types = ["real"]
+default = "6.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/BPARAM"
+revision = 35886
+
+[tags.CPARAM]
+types = ["real"]
+default = "0.0093"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/CPARAM"
+revision = 24546
+
+[tags.DFTD4_MODEL]
+types = ["string"]
+default = "D4"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/DFTD4_MODEL"
+revision = 34381
+
+[tags.DFTD4_XC]
+types = ["string"]
+default = "The functional set by the GGA, METAGGA or XC tag."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/DFTD4_XC"
+revision = 34410
+
+[tags.GAMMA_VDW]
+types = ["real"]
+default = "1.12 for IVDW_NL=3 or; 1.29 for IVDW_NL=4"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/GAMMA_VDW"
+revision = 24423
+
+[tags.HITOLER]
+types = ["real"]
+default = "a formula: see the wiki page"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/HITOLER"
+revision = 21825
+
+[tags.IVDW_NL]
+types = ["integer"]
+default = "1 for a GGA; 2 for a METAGGA"
+since = "6.4.0"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/IVDW_NL"
+revision = 19710
+
+[tags.LIBMBD_ALPHA]
+types = ["real array"]
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_ALPHA"
+revision = 35876
+
+[tags.LIBMBD_C6AU]
+types = ["real array"]
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_C6AU"
+revision = 24449
+
+[tags.LIBMBD_K_GRID]
+types = ["array of three integers"]
+default = "determined in libMBD according to the cell shape"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_K_GRID"
+revision = 24448
+
+[tags.LIBMBD_K_GRID_SHIFT]
+types = ["real"]
+default = "0.5 (default in libMBD)"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_K_GRID_SHIFT"
+revision = 24442
+
+[tags.LIBMBD_MBD_A]
+types = ["real"]
+default = "6.0"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_MBD_A"
+revision = 24443
+
+[tags.LIBMBD_MBD_BETA]
+types = ["real"]
+default = "value that was determined for the exchange-correlation functional set with LIBMBD_XC"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_MBD_BETA"
+revision = 24445
+
+[tags.LIBMBD_METHOD]
+types = ["string"]
+default = "mbd-rsscs (default in libMBD)"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_METHOD"
+revision = 37375
+
+[tags.LIBMBD_N_OMEGA_GRID]
+types = ["integer"]
+default = "15 (default in libMBD)"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_N_OMEGA_GRID"
+revision = 24440
+
+[tags.LIBMBD_PARALLEL_MODE]
+allowed = [["auto"], ["kpoints"], ["atoms"]]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_PARALLEL_MODE"
+revision = 24444
+
+[tags.LIBMBD_R0AU]
+types = ["real array"]
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_R0AU"
+revision = 24451
+
+[tags.LIBMBD_TS_D]
+types = ["real"]
+default = "20"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_TS_D"
+revision = 24447
+
+[tags.LIBMBD_TS_SR]
+types = ["real"]
+default = "value that was determined for the exchange-correlation functional set with LIBMBD_XC"
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_TS_SR"
+revision = 24450
+
+[tags.LIBMBD_VDW_PARAMS_KIND]
+allowed = [["ts"], ["tssurf"]]
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_VDW_PARAMS_KIND"
+revision = 24441
+
+[tags.LIBMBD_XC]
+allowed = [["pbe"], ["pbe0"], ["hse"], ["blyp"], ["b3lyp"], ["revpbe"], ["am05"], ["none"]]
+since = "6.4.3"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LIBMBD_XC"
+revision = 33442
+
+[tags.LSCALER0]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LSCALER0"
+revision = 28097
+
+[tags.LSCSGRAD]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LSCSGRAD"
+revision = 17148
+
+[tags.LSPIN_VDW]
+types = ["logical"]
+default = ".FALSE."
+since = "6.4.0"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LSPIN_VDW"
+revision = 24543
+
+[tags.LTSSURF]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LTSSURF"
+revision = 23853
+
+[tags.LUSE_VDW]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LUSE_VDW"
+revision = 28627
+
+[tags.LVDWEXPANSION]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LVDWEXPANSION"
+revision = 17152
+
+[tags.LVDWSCS]
+default = ".TRUE. if IVDW=202 (MBD@rsSCS method); .FALSE. otherwise"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LVDWSCS"
+revision = 37527
+
+[tags.LVDW_EWALD]
+allowed = [["logical"]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LVDW_EWALD"
+revision = 24156
+
+[tags.LVDW_ONECELL]
+types = ["logical"]
+condition = "[logical][logical]"
+default = ".FALSE. .FALSE. .FALSE."
+wiki_categories = ["Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/LVDW_ONECELL"
+revision = 16913
+
+[tags.PARAM1]
+types = ["real"]
+default = "0.1234"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/PARAM1"
+revision = 24425
+
+[tags.PARAM2]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/PARAM2"
+revision = 24427
+
+[tags.SCSRAD]
+types = ["real"]
+default = "120"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/SCSRAD"
+revision = 24547
+
+[tags.SDFTD3_DAMPING]
+allowed = [["zero"], ["rational"], ["mzero"], ["mrational"], ["optimizedpower"]]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/SDFTD3_DAMPING"
+revision = 34363
+
+[tags.SDFTD3_XC]
+types = ["string"]
+default = "The functional set by the GGA, METAGGA or XC tag."
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/SDFTD3_XC"
+revision = 34411
+
+[tags.VDW_A1]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_A1"
+revision = 34370
+
+[tags.VDW_A2]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_A2"
+revision = 34372
+
+[tags.VDW_ALPHA]
+types = ["real (array)"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_ALPHA"
+revision = 38177
+
+[tags.VDW_BETA]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_BETA"
+revision = 34380
+
+[tags.VDW_C6]
+types = ["real (array)"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_C6"
+revision = 38178
+
+[tags.VDW_C6AU]
+types = ["real (array)"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_C6AU"
+revision = 38179
+
+[tags.VDW_CNRADIUS]
+types = ["real"]
+default = "21.17 if IVDW=11, 12 or 15; 15.88 if IVDW=13"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_CNRADIUS"
+revision = 34377
+
+[tags.VDW_D]
+types = ["real"]
+default = "20 for DFT-D2 and Tkatchenko-Scheffler; 0.6966 for DFT-ulg; 6 for Many-body dispersion energy"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_D"
+revision = 24050
+
+[tags.VDW_R0]
+types = ["real (array)"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_R0"
+revision = 24041
+
+[tags.VDW_R0AU]
+types = ["real (array)"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_R0AU"
+revision = 24059
+
+[tags.VDW_RADIUS]
+types = ["real"]
+default = "50 if IVDW=1, 2, 3, 4, or 21; 50.20 if IVDW=11, 12, or 15; 31.75 if IVDW=13"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_RADIUS"
+revision = 34376
+
+[tags.VDW_S6]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_S6"
+revision = 34373
+
+[tags.VDW_S8]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_S8"
+revision = 34384
+
+[tags.VDW_S9]
+types = ["real"]
+default = "1 if IVDW=13 (DFT-D4 package); 0 if IVDW=15 (simple DFT-D3 package); 0 if IVDW=11 or 12 (cannot be changed)"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_S9"
+revision = 34383
+
+[tags.VDW_SR]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_SR"
+revision = 34374
+
+[tags.VDW_SR8]
+types = ["real"]
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/VDW_SR8"
+revision = 34368
+
+[tags.ZAB_VDW]
+types = ["real"]
+default = "-0.8491"
+wiki_categories = ["Exchange-correlation functionals", "Van der Waals functionals"]
+url = "https://vasp.at/wiki/index.php/ZAB_VDW"
+revision = 24544
+
+[tags.ISPIN]
+allowed = [["1"], ["2"]]
+default = "1"
+wiki_categories = ["Magnetism"]
+url = "https://vasp.at/wiki/index.php/ISPIN"
+revision = 36282
+block = "Magnetism and spin-orbit"
+summary = "1: not spin-polarised; 2: spin-polarised (collinear)."
+batch = 1
+
+[tags.MAGMOM]
+types = ["real array"]
+default = "NIONS * 1.0 for ISPIN=2; 3 * NIONS * 1.0 for noncollinear magnetic systems (LNONCOLLINEAR=.TRUE.)"
+wiki_categories = ["Magnetism", "Spin-orbit coupling", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/MAGMOM"
+revision = 36612
+block = "Magnetism and spin-orbit"
+summary = "Initial magnetic moment of each atom (three values per atom when noncollinear); also lowers the symmetry used."
+batch = 1
+
+[tags.LNONCOLLINEAR]
+allowed = [[".True."], [".False."]]
+default = ".False.; .True. if spin-orbit coupling is included (LSORBIT=.True.)"
+wiki_categories = ["Magnetism", "Noncollinear magnetism", "Spin-orbit coupling"]
+url = "https://vasp.at/wiki/index.php/LNONCOLLINEAR"
+revision = 36602
+block = "Magnetism and spin-orbit"
+summary = "Noncollinear magnetism (needs the vasp_ncl executable)."
+batch = 1
+
+[tags.LSORBIT]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Magnetism", "Noncollinear magnetism", "Spin-orbit coupling"]
+url = "https://vasp.at/wiki/index.php/LSORBIT"
+revision = 38321
+block = "Magnetism and spin-orbit"
+summary = "Spin-orbit coupling; implies noncollinear magnetism (vasp_ncl)."
+batch = 1
+
+[tags.SAXIS]
+types = ["real array"]
+default = "(0, 0, 1)"
+wiki_categories = ["Magnetism", "Noncollinear magnetism", "Spin-orbit coupling"]
+url = "https://vasp.at/wiki/index.php/SAXIS"
+revision = 36604
+block = "Magnetism and spin-orbit"
+summary = "Spin quantisation axis (Cartesian) of noncollinear and spin-orbit runs."
+batch = 1
+
+[tags.BEXT]
+types = ["real"]
+condition = "( [real] [real] )"
+default = "0.0 if ISPIN=2; 3*0.0 if LNONCOLLINEAR=.TRUE.; N/A else"
+wiki_categories = ["Magnetism"]
+url = "https://vasp.at/wiki/index.php/BEXT"
+revision = 35038
+
+[tags.I_CONSTRAINED_M]
+allowed = [["1"], ["2"], ["4"]]
+default = "none"
+wiki_categories = ["Magnetism"]
+url = "https://vasp.at/wiki/index.php/I_CONSTRAINED_M"
+revision = 34761
+
+[tags.LAMBDA]
+types = ["real"]
+default = "0"
+wiki_categories = ["Magnetism"]
+url = "https://vasp.at/wiki/index.php/LAMBDA"
+revision = 16799
+
+[tags.LORBMOM]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Magnetism", "Spin-orbit coupling"]
+url = "https://vasp.at/wiki/index.php/LORBMOM"
+revision = 36605
+
+[tags.LSFBXC]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Exchange-correlation functionals", "Magnetism"]
+url = "https://vasp.at/wiki/index.php/LSFBXC"
+revision = 31419
+
+[tags.LSOSHIFT]
+types = ["logical"]
+default = "LSORBIT"
+since = "6.6.0"
+wiki_categories = ["Magnetism", "NMR", "Noncollinear magnetism", "Spin-orbit coupling"]
+url = "https://vasp.at/wiki/index.php/LSOSHIFT"
+revision = 34271
+
+[tags.LSPIRAL]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Magnetism", "Spin spirals"]
+url = "https://vasp.at/wiki/index.php/LSPIRAL"
+revision = 16895
+
+[tags.LWRITE_SPN]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Magnetism", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LWRITE_SPN"
+revision = 26483
+
+[tags.LZEROZ]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Magnetism", "Spin spirals"]
+url = "https://vasp.at/wiki/index.php/LZEROZ"
+revision = 26253
+
+[tags.LZORA]
+types = ["logical"]
+default = ".False."
+since = "6.6.0"
+wiki_categories = ["Magnetism", "NMR", "Spin-orbit coupling"]
+url = "https://vasp.at/wiki/index.php/LZORA"
+revision = 36619
+
+[tags.M_CONSTR]
+types = ["real array"]
+default = "3*NIONS*0.0"
+wiki_categories = ["Magnetism"]
+url = "https://vasp.at/wiki/index.php/M_CONSTR"
+revision = 16918
+
+[tags.NUPDOWN]
+types = ["positive real"]
+default = "not set"
+wiki_categories = ["Magnetism"]
+url = "https://vasp.at/wiki/index.php/NUPDOWN"
+revision = 33286
+
+[tags.QSPIRAL]
+types = ["real array"]
+default = "3*0.0"
+wiki_categories = ["Magnetism", "Spin spirals"]
+url = "https://vasp.at/wiki/index.php/QSPIRAL"
+revision = 16995
+
+[tags.IDIPOL]
+allowed = [["1"], ["2"], ["3"], ["4"]]
+wiki_categories = ["Electronic ground-state properties", "Electrostatics", "Molecules"]
+url = "https://vasp.at/wiki/index.php/IDIPOL"
+revision = 37673
+block = "Electrostatics, surfaces and molecules"
+summary = "Direction of the dipole (and quadrupole) correction: 1 to 3 along a lattice vector (slabs), 4 all directions (molecules)."
+batch = 1
+
+[tags.LDIPOL]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Electrostatics", "Forces", "Ionic minimization"]
+url = "https://vasp.at/wiki/index.php/LDIPOL"
+revision = 37672
+block = "Electrostatics, surfaces and molecules"
+summary = "Correct the potential and forces for the dipole too, not only the energy; needs IDIPOL."
+batch = 1
+
+[tags.DIPOL]
+types = ["real array"]
+wiki_categories = ["Electrostatics", "Molecules"]
+url = "https://vasp.at/wiki/index.php/DIPOL"
+revision = 32772
+block = "Electrostatics, surfaces and molecules"
+summary = "Centre (direct coordinates) about which the dipole moment of the cell is computed."
+batch = 1
+
+[tags.EFIELD]
+types = ["real"]
+wiki_categories = ["Electrostatics", "Molecules"]
+url = "https://vasp.at/wiki/index.php/EFIELD"
+revision = 37485
+block = "Electrostatics, surfaces and molecules"
+summary = "Strength (eV/Angstrom) of an applied electric field, along the IDIPOL direction."
+batch = 1
+
+[tags.EWALD_CUTOFF]
+types = ["real"]
+default = "4.0"
+url = "https://vasp.at/wiki/index.php/EWALD_CUTOFF"
+revision = 35860
+block = "Electrostatics, surfaces and molecules"
+summary = "Cutoff radius of the Ewald sum of the electrostatic interaction (real and reciprocal space)."
+batch = 1
+
+[tags.EPSILON]
+types = ["real"]
+default = "1"
+wiki_categories = ["Electrostatics", "Molecules"]
+url = "https://vasp.at/wiki/index.php/EPSILON"
+revision = 22413
+
+[tags."KERNEL_TRUNCATION/FACTOR"]
+allowed = [["real"]]
+default = "a formula: see the wiki page"
+wiki_categories = ["Electrostatics"]
+url = "https://vasp.at/wiki/index.php/KERNEL_TRUNCATION/FACTOR"
+revision = 35976
+
+[tags."KERNEL_TRUNCATION/IDIMENSIONALITY"]
+allowed = [["0"], ["2"], ["3"]]
+default = "3"
+wiki_categories = ["2D materials", "Electrostatics"]
+url = "https://vasp.at/wiki/index.php/KERNEL_TRUNCATION/IDIMENSIONALITY"
+revision = 34863
+
+[tags."KERNEL_TRUNCATION/IPAD"]
+allowed = [["integer"]]
+default = "3 if KERNEL_TRUNCATION/IDIMENSIONALITY = 0; 2 if KERNEL_TRUNCATION/IDIMENSIONALITY = 2"
+wiki_categories = ["Electrostatics"]
+url = "https://vasp.at/wiki/index.php/KERNEL_TRUNCATION/IPAD"
+revision = 34843
+
+[tags."KERNEL_TRUNCATION/ISURFACE"]
+allowed = [["1"], ["2"], ["3"]]
+wiki_categories = ["2D materials", "Electrostatics"]
+url = "https://vasp.at/wiki/index.php/KERNEL_TRUNCATION/ISURFACE"
+revision = 34868
+
+[tags."KERNEL_TRUNCATION/LCOARSEN"]
+allowed = [[".True."], [".False."]]
+default = ".False."
+wiki_categories = ["2D materials", "Electrostatics"]
+url = "https://vasp.at/wiki/index.php/KERNEL_TRUNCATION/LCOARSEN"
+revision = 38383
+
+[tags."KERNEL_TRUNCATION/LTRUNCATE"]
+allowed = [[".True."], [".False."]]
+default = ".False."
+wiki_categories = ["2D materials", "Electrochemistry", "Electrostatics"]
+url = "https://vasp.at/wiki/index.php/KERNEL_TRUNCATION/LTRUNCATE"
+revision = 38330
+
+[tags.LMONO]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Electrostatics", "Molecules"]
+url = "https://vasp.at/wiki/index.php/LMONO"
+revision = 37671
+
+[tags.LVACPOTAV]
+allowed = [[".True."], [".False."]]
+default = ".False."
+wiki_categories = ["Electrostatics"]
+url = "https://vasp.at/wiki/index.php/LVACPOTAV"
+revision = 24020
+
+[tags.VACPOTFLAT]
+types = ["real"]
+default = "0.1"
+wiki_categories = ["Electrostatics"]
+url = "https://vasp.at/wiki/index.php/VACPOTFLAT"
+revision = 23548
+
+[tags.KSPACING]
+types = ["real"]
+default = "0.5"
+wiki_categories = ["Crystal momentum"]
+url = "https://vasp.at/wiki/index.php/KSPACING"
+revision = 35382
+block = "Symmetry and k-points"
+summary = "Largest spacing (1/Angstrom) between the k-points of the automatic mesh; used only without a KPOINTS file."
+batch = 1
+
+[tags.KGAMMA]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Crystal momentum"]
+url = "https://vasp.at/wiki/index.php/KGAMMA"
+revision = 35395
+block = "Symmetry and k-points"
+summary = "Whether the automatic KSPACING mesh is centred at Gamma."
+batch = 1
+
+[tags.GGA_COMPAT]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["Exchange-correlation functionals", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/GGA_COMPAT"
+revision = 31519
+
+[tags.KSPACING_OPT]
+types = ["real"]
+default = "0.5"
+wiki_categories = ["Crystal momentum"]
+url = "https://vasp.at/wiki/index.php/KSPACING_OPT"
+revision = 35396
+
+[tags.LKPOINTS_OPT]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE. if KPOINTS_OPT file is present."
+wiki_categories = ["Crystal momentum", "VASP"]
+url = "https://vasp.at/wiki/index.php/LKPOINTS_OPT"
+revision = 35399
+
+[tags.LKPOINTS_WAN]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE. if KPOINTS_WAN file is present."
+wiki_categories = ["Crystal momentum", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LKPOINTS_WAN"
+revision = 35410
+
+[tags.LKPROJ]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Crystal momentum"]
+url = "https://vasp.at/wiki/index.php/LKPROJ"
+revision = 27288
+
+[tags.LNMR_SYM_RED]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/LNMR_SYM_RED"
+revision = 32804
+
+[tags.NLSPLINE]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Crystal momentum", "Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/NLSPLINE"
+revision = 27292
+
+[tags.SYMPREC]
+types = ["real"]
+default = "10^{-5}"
+wiki_categories = ["Symmetry"]
+url = "https://vasp.at/wiki/index.php/SYMPREC"
+revision = 27002
+
+[tags.ALGO]
+types = ["string"]
+default = "Normal"
+wiki_categories = ["Bethe-Salpeter equations", "Electronic minimization", "GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/ALGO"
+revision = 37346
+block = "Electronic minimization and mixing"
+summary = "Electronic minimisation algorithm (Normal: Davidson, Fast: Davidson then RMM-DIIS, VeryFast, All, Damped, ...) or many-body method."
+batch = 1
+
+[tags.ISMEAR]
+types = ["integer"]
+condition = ">0"
+allowed = [["-15"], ["-14"], ["-5"], ["-4"], ["-3"], ["-2"], ["-1"], ["0"]]
+default = "1"
+wiki_categories = ["Density of states", "Electronic minimization", "Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/ISMEAR"
+revision = 38241
+block = "Electronic minimization and mixing"
+summary = "Partial occupations: 0 Gaussian, -5 tetrahedron with Bloechl corrections, 1 or 2 Methfessel-Paxton (metals only), -1 Fermi-Dirac."
+batch = 1
+
+[tags.ICHARG]
+allowed = [["0"], ["1"], ["2"], ["4"], ["5"]]
+default = "2 if ISTART=0; 0 else"
+wiki_categories = ["Charge density", "Electronic ground-state properties", "Electronic minimization", "Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/ICHARG"
+revision = 37119
+block = "Electronic minimization and mixing"
+summary = "Initial charge density: 0 from the orbitals, 1 read CHGCAR, 2 superposition of atoms; 11 keeps CHGCAR fixed (bands, DOS)."
+batch = 1
+
+[tags.NBANDS]
+types = ["integer"]
+default = "a formula: see the wiki page"
+wiki_categories = ["Dielectric properties", "Electronic minimization", "Parallelization"]
+url = "https://vasp.at/wiki/index.php/NBANDS"
+revision = 31110
+block = "Electronic minimization and mixing"
+summary = "Number of bands; raise it when empty states matter (optics, GW)."
+batch = 1
+
+[tags.NELECT]
+types = ["real"]
+default = "number of valence electrons"
+wiki_categories = ["Electronic occupancy", "Electrostatics"]
+url = "https://vasp.at/wiki/index.php/NELECT"
+revision = 32552
+block = "Electronic minimization and mixing"
+summary = "Total number of electrons; another value than the neutral one charges the cell."
+batch = 1
+
+[tags.NELMIN]
+types = ["integer"]
+default = "2"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/NELMIN"
+revision = 16120
+block = "Electronic minimization and mixing"
+summary = "Minimum number of electronic steps per ionic step."
+batch = 1
+
+[tags.NELMDL]
+types = ["integer"]
+default = "-12 if ISTART=0, INIWAV=1, and IALGO=48 or IALGO=50; 0 if WAVECAR is present; -5 else"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/NELMDL"
+revision = 22877
+block = "Electronic minimization and mixing"
+summary = "Non-self-consistent steps at the start; negative: only at the first ionic step."
+batch = 1
+
+[tags.IMIX]
+allowed = [["0"], ["1"], ["2"], ["4"]]
+default = "4"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/IMIX"
+revision = 27203
+block = "Electronic minimization and mixing"
+summary = "Density mixing scheme (4: Pulay/Broyden)."
+batch = 1
+
+[tags.AMIX]
+types = ["real"]
+default = "0.8 if ISPIN=1 and one uses US-PPs; 0.4 if ISPIN=2 and one uses US-PPs; 0.4 if one uses PAW datasets"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/AMIX"
+revision = 27038
+block = "Electronic minimization and mixing"
+summary = "Linear mixing parameter of the charge density."
+batch = 1
+
+[tags.BMIX]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/BMIX"
+revision = 28223
+block = "Electronic minimization and mixing"
+summary = "Cutoff wave vector of the Kerker mixing of the charge density."
+batch = 1
+
+[tags.AMIX_MAG]
+types = ["real"]
+default = "1.6"
+wiki_categories = ["Density mixing", "Magnetism"]
+url = "https://vasp.at/wiki/index.php/AMIX_MAG"
+revision = 27042
+block = "Electronic minimization and mixing"
+summary = "Linear mixing parameter of the magnetisation density."
+batch = 1
+
+[tags.BMIX_MAG]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Density mixing", "Magnetism"]
+url = "https://vasp.at/wiki/index.php/BMIX_MAG"
+revision = 28224
+block = "Electronic minimization and mixing"
+summary = "Cutoff wave vector of the Kerker mixing of the magnetisation density."
+batch = 1
+
+[tags.MAXMIX]
+types = ["integer"]
+default = "-45"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/MAXMIX"
+revision = 27068
+block = "Electronic minimization and mixing"
+summary = "Steps kept by the Broyden mixer; negative: the mixer restarts at every ionic step."
+batch = 1
+
+[tags.LMAXMIX]
+types = ["integer"]
+default = "2"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/LMAXMIX"
+revision = 27290
+block = "Electronic minimization and mixing"
+summary = "Highest l of the one-centre PAW densities that are mixed and written to CHGCAR (4 for d, 6 for f elements)."
+batch = 1
+
+[tags.AMIN]
+types = ["real"]
+default = "min(0.1,AMIX,AMIX_MAG)"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/AMIN"
+revision = 27037
+
+[tags.DEPER]
+types = ["real"]
+default = "0.3"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/DEPER"
+revision = 26938
+
+[tags.EBREAK]
+types = ["real"]
+default = "EDIFF/NBANDS/4"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/EBREAK"
+revision = 16726
+
+[tags.EFERMI_NEDOS]
+types = ["integer"]
+default = "21"
+wiki_categories = ["Density of states", "Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/EFERMI_NEDOS"
+revision = 35851
+
+[tags.ELPH_FERMI_NEDOS]
+types = ["integer"]
+default = "501"
+wiki_categories = ["Electron-phonon interactions", "Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/ELPH_FERMI_NEDOS"
+revision = 33096
+
+[tags.ENINI]
+types = ["real"]
+default = "ENCUT"
+wiki_categories = ["Electronic minimization", "Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/ENINI"
+revision = 26957
+
+[tags.FERDO]
+types = ["real array"]
+wiki_categories = ["Density of states", "Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/FERDO"
+revision = 28538
+
+[tags.FERWE]
+types = ["real array"]
+wiki_categories = ["Density of states", "Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/FERWE"
+revision = 32801
+
+[tags.IALGO]
+allowed = [["-1"], ["2-4"], ["5-8"], ["15-18"], ["28"], ["38"], ["44-48"], ["53-58"]]
+default = "8 for VASP.4.4 and older; 38 else (if ALGO is not set)"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/IALGO"
+revision = 29456
+
+[tags.INIMIX]
+allowed = [["0"], ["1"], ["2"]]
+default = "1"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/INIMIX"
+revision = 27012
+
+[tags.INIWAV]
+allowed = [["0"], ["1"]]
+default = "1"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/INIWAV"
+revision = 32791
+
+[tags.ISEARCH]
+allowed = [["0"], ["1"]]
+default = "0"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/ISEARCH"
+revision = 34440
+
+[tags.KPOINTS_OPT_MODE]
+allowed = [["0"], ["1"], ["2"]]
+default = "1"
+wiki_categories = ["Electron-phonon interactions", "Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/KPOINTS_OPT_MODE"
+revision = 32889
+
+[tags.LDIAG]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/LDIAG"
+revision = 27004
+
+[tags.LMIXTAU]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Density mixing", "Exchange-correlation functionals"]
+url = "https://vasp.at/wiki/index.php/LMIXTAU"
+revision = 29384
+
+[tags.LSUBROT]
+allowed = [[".FALSE."], [".TRUE."]]
+default = ".FALSE."
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/LSUBROT"
+revision = 16896
+
+[tags.MIXPRE]
+allowed = [["0"], ["1"], ["2"], ["3"]]
+default = "1"
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/MIXPRE"
+revision = 27064
+
+[tags.NRMM]
+types = ["integer"]
+default = "4"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/NRMM"
+revision = 27051
+
+[tags."PLUGINS/OCCUPANCIES"]
+allowed = [[".True."], [".False."]]
+default = ".False."
+wiki_categories = ["Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/PLUGINS/OCCUPANCIES"
+revision = 38159
+
+[tags.SMEARINGS]
+types = ["real array of length (2 * {{tag|nsw}})"]
+default = "not set"
+wiki_categories = ["Electronic occupancy"]
+url = "https://vasp.at/wiki/index.php/SMEARINGS"
+revision = 32811
+
+[tags.TIME]
+types = ["real"]
+default = "0.4"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/TIME"
+revision = 25497
+
+[tags.WC]
+types = ["real"]
+default = "1000."
+wiki_categories = ["Density mixing"]
+url = "https://vasp.at/wiki/index.php/WC"
+revision = 27059
+
+[tags.WEIMIN]
+types = ["real"]
+default = "0.001 for IBRION≥0; 0 for IBRION=−1"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/WEIMIN"
+revision = 27056
+
+[tags.NELM]
+types = ["integer"]
+default = "60"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/NELM"
+revision = 25364
+block = "Loops or thresholds"
+summary = "Maximum number of electronic steps per ionic step."
+batch = 1
+
+[tags.EDIFF]
+types = ["real"]
+default = "10^{-4}"
+wiki_categories = ["Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/EDIFF"
+revision = 32792
+block = "Loops or thresholds"
+summary = "Convergence threshold (eV) of the electronic loop: change of the total energy."
+batch = 1
+
+[tags.EDIFFG]
+types = ["real"]
+default = "EDIFF×10"
+wiki_categories = ["Forces", "Ionic minimization"]
+url = "https://vasp.at/wiki/index.php/EDIFFG"
+revision = 32794
+block = "Loops or thresholds"
+summary = "Stop criterion of the ionic loop: positive, change of energy (eV); negative, largest force (eV/Angstrom)."
+batch = 1
+
+[tags.SIGMA]
+types = ["real"]
+default = "0.2"
+wiki_categories = ["Electronic ground-state properties", "Electronic minimization"]
+url = "https://vasp.at/wiki/index.php/SIGMA"
+revision = 29259
+block = "Loops or thresholds"
+summary = "Width (eV) of the smearing of the occupations."
+batch = 1
+
+[tags.NFREE]
+types = ["integer"]
+default = "2 if IBRION=5 or 6; 0 else"
+wiki_categories = ["Ionic minimization", "Molecular dynamics", "Phonons"]
+url = "https://vasp.at/wiki/index.php/NFREE"
+revision = 38297
+block = "Ionic relaxation"
+summary = "Steps remembered by the relaxation (IBRION = 1), or displacements per direction in finite differences (IBRION = 5, 6)."
+batch = 1
+
+[tags.EFOR]
+types = ["real array"]
+default = "3 * NIONS * 0.0"
+wiki_categories = ["Forces", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/EFOR"
+revision = 27938
+
+[tags.IWAVPR]
+allowed = [["0"], ["1"], ["2"], ["3"], ["10"], ["11"], ["12"], ["13"]]
+default = "12 if IBRION=0 (MD) and 11 (relaxation, on-the-fly machine learning MD); 0 else (static calculation)"
+wiki_categories = ["Ionic minimization", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/IWAVPR"
+revision = 28111
+
+[tags.LCORR]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Forces", "Ionic minimization"]
+url = "https://vasp.at/wiki/index.php/LCORR"
+revision = 21819
+
+[tags.LRPAFORCE]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Forces", "GW", "Ionic minimization", "Low-scaling GW and RPA", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/LRPAFORCE"
+revision = 34943
+
+[tags.IBRION]
+allowed = [["-1"], ["0"], ["1"], ["2"], ["3"], ["5"], ["6"], ["7"], ["8"], ["11"], ["12"], ["40"], ["44"]]
+default = "-1 for NSW=−1 or 0; 0 else"
+wiki_categories = ["Ionic minimization", "Molecular dynamics", "Phonons", "Transition states"]
+url = "https://vasp.at/wiki/index.php/IBRION"
+revision = 37190
+block = "Molecular dynamics"
+summary = "How the ions move: -1 fixed, 0 molecular dynamics, 1 RMM-DIIS, 2 conjugate gradient, 3 damped MD, 5 to 8 phonons."
+batch = 1
+
+[tags.MDALGO]
+allowed = [["0"], ["1"], ["2"], ["3"], ["4"], ["5"], ["11"], ["21"], ["13"]]
+default = "0"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/MDALGO"
+revision = 32807
+block = "Molecular dynamics"
+summary = "Thermostat of the MD (IBRION = 0): 0 none, 1 Andersen, 2 Nose-Hoover, 3 Langevin, 4 Nose-Hoover chains, 5 CSVR."
+batch = 1
+
+[tags.ISIF]
+allowed = [["0"], ["1"], ["2"], ["3"], ["4"], ["5"], ["6"], ["7"], ["8"]]
+default = "0 for IBRION = 0 (molecular dynamics) or LHFCALC = .TRUE. (hybrid functionals); 2 else"
+wiki_categories = ["Ionic minimization", "Molecular dynamics", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/ISIF"
+revision = 34129
+block = "Molecular dynamics"
+summary = "Whether the stress is computed and what moves: ions, cell shape, cell volume (2: ions; 3: ions, shape and volume)."
+batch = 1
+
+[tags.POTIM]
+types = ["real"]
+default = "none, must be set if IBRION= 0 (MD); 0.5 if IBRION= 1, 2, and 3 (ionic relaxation), and 5 (up to VASP.4.6); 0.015 if IBRION=5, and 6 (as of VASP.5.1)"
+wiki_categories = ["Ionic minimization", "Molecular dynamics", "Phonons"]
+url = "https://vasp.at/wiki/index.php/POTIM"
+revision = 27209
+block = "Molecular dynamics"
+summary = "Time step (fs) of the MD; step width of the relaxations."
+batch = 1
+
+[tags.NSW]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Ionic minimization", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/NSW"
+revision = 33294
+block = "Molecular dynamics"
+summary = "Maximum number of ionic steps (MD steps)."
+batch = 1
+
+[tags.NBLOCK]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Molecular dynamics", "Performance"]
+url = "https://vasp.at/wiki/index.php/NBLOCK"
+revision = 32796
+block = "Molecular dynamics"
+summary = "Every NBLOCK ionic steps, the pair correlation function and the DOS are updated."
+batch = 1
+
+[tags.TEBEG]
+types = ["real"]
+default = "0"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/TEBEG"
+revision = 32295
+block = "Molecular dynamics"
+summary = "Temperature (K) at the start of the MD."
+batch = 1
+
+[tags.TEEND]
+types = ["real"]
+default = "TEBEG"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/TEEND"
+revision = 30093
+block = "Molecular dynamics"
+summary = "Temperature (K) at the end of the MD (default: TEBEG)."
+batch = 1
+
+[tags.MAXDIS]
+types = ["real"]
+default = "0.0 (switched off)"
+url = "https://vasp.at/wiki/index.php/MAXDIS"
+revision = 38251
+block = "Molecular dynamics"
+summary = "Largest move (Angstrom) of an atom between two steps before the charge density is reset to atomic densities; 0: off."
+batch = 1
+
+[tags.RANDOM_SEED]
+types = ["integer"]
+condition = "[integer][integer]"
+default = "based on the system clock"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/RANDOM_SEED"
+revision = 37188
+block = "Molecular dynamics"
+summary = "Seed of the random-number generator (initial velocities, stochastic thermostats)."
+batch = 1
+
+[tags.APACO]
+types = ["real"]
+default = "10"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/APACO"
+revision = 16360
+
+[tags.INTERACTIVE]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/INTERACTIVE"
+revision = 36973
+
+[tags.KBLOCK]
+types = ["integer"]
+default = "NSW"
+wiki_categories = ["Molecular dynamics", "Performance"]
+url = "https://vasp.at/wiki/index.php/KBLOCK"
+revision = 24216
+
+[tags.LATTICE_CONSTRAINTS]
+types = ["logical"]
+condition = "[logical][logical]"
+wiki_categories = ["Molecular dynamics", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/LATTICE_CONSTRAINTS"
+revision = 28162
+
+[tags.NPACO]
+types = ["integer"]
+default = "256"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/NPACO"
+revision = 16356
+
+[tags.NSUBSYS]
+types = ["integer array"]
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/NSUBSYS"
+revision = 16065
+
+[tags.PSUBSYS]
+types = ["real array"]
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/PSUBSYS"
+revision = 16074
+
+[tags.TSUBSYS]
+types = ["real array"]
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/TSUBSYS"
+revision = 16096
+
+[tags.VELOCITY]
+types = ["logical"]
+default = ".false."
+since = "6.4.0"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/VELOCITY"
+revision = 32707
+
+[tags.ANDERSEN_PROB]
+types = ["real"]
+condition = "0≤x≤1"
+default = "0"
+wiki_categories = ["Molecular dynamics", "Thermostats"]
+url = "https://vasp.at/wiki/index.php/ANDERSEN_PROB"
+revision = 16018
+block = "Thermostats and ensembles"
+summary = "Collision probability of the Andersen thermostat (MDALGO = 1)."
+batch = 1
+
+[tags.FMP_ACTIVE]
+allowed = [["logical"]]
+default = "NIONS * False"
+wiki_categories = ["Ensemble properties", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/FMP_ACTIVE"
+revision = 27496
+
+[tags.FMP_DIRECTION]
+allowed = [["1"], ["2"], ["3"]]
+default = "3"
+wiki_categories = ["Ensemble properties", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/FMP_DIRECTION"
+revision = 27503
+
+[tags.FMP_PERIOD]
+allowed = [["integer"]]
+default = "10"
+wiki_categories = ["Ensemble properties", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/FMP_PERIOD"
+revision = 27502
+
+[tags.FMP_SNUMBER]
+allowed = [["integer"]]
+default = "10"
+wiki_categories = ["Ensemble properties", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/FMP_SNUMBER"
+revision = 27498
+
+[tags.FMP_SWAPNUM]
+allowed = [["integer"]]
+default = "1"
+wiki_categories = ["Ensemble properties", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/FMP_SWAPNUM"
+revision = 27497
+
+[tags.NHC_NCHAINS]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Thermostats"]
+url = "https://vasp.at/wiki/index.php/NHC_NCHAINS"
+revision = 32337
+
+[tags.NHC_NRESPA]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Thermostats"]
+url = "https://vasp.at/wiki/index.php/NHC_NRESPA"
+revision = 32339
+
+[tags.NHC_NS]
+types = ["integer"]
+condition = "1"
+allowed = [["3"], ["7"]]
+default = "1"
+wiki_categories = ["Thermostats"]
+url = "https://vasp.at/wiki/index.php/NHC_NS"
+revision = 32340
+
+[tags.SMASS]
+types = ["real"]
+condition = "≥ 0"
+allowed = [["-3"], ["-2"], ["-1"]]
+default = "-3"
+wiki_categories = ["Molecular dynamics", "Thermostats"]
+url = "https://vasp.at/wiki/index.php/SMASS"
+revision = 32799
+block = "Nose-Hoover"
+summary = "Mass of the Nose thermostat; -3: NVE, -2: velocities kept, -1: temperature rescaled every NBLOCK steps."
+batch = 1
+
+[tags.VALUE_MAX]
+types = ["real array"]
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/VALUE_MAX"
+revision = 16098
+block = "Nose-Hoover"
+summary = "Upper limits of the monitored geometric parameters (VASP compiled with -Dtbdyn)."
+batch = 1
+
+[tags.VALUE_MIN]
+types = ["real array"]
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/VALUE_MIN"
+revision = 16100
+block = "Nose-Hoover"
+summary = "Lower limits of the monitored geometric parameters (VASP compiled with -Dtbdyn)."
+batch = 1
+
+[tags.LANGEVIN_GAMMA]
+types = ["real array"]
+default = "NTYP×0"
+wiki_categories = ["Molecular dynamics", "Thermostats"]
+url = "https://vasp.at/wiki/index.php/LANGEVIN_GAMMA"
+revision = 36570
+block = "Langevin"
+summary = "Langevin friction (1/ps) of the atoms, per species (MDALGO = 3)."
+batch = 1
+
+[tags.LANGEVIN_GAMMA_L]
+types = ["real"]
+default = "0"
+wiki_categories = ["Molecular dynamics", "Thermostats"]
+url = "https://vasp.at/wiki/index.php/LANGEVIN_GAMMA_L"
+revision = 36572
+block = "Langevin"
+summary = "Langevin friction (1/ps) of the lattice, in Parrinello-Rahman NpT runs."
+batch = 1
+
+[tags.PMASS]
+types = ["real"]
+default = "1000"
+wiki_categories = ["Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/PMASS"
+revision = 34227
+block = "Langevin"
+summary = "Fictitious mass (amu) of the lattice in Parrinello-Rahman NpT runs."
+batch = 1
+
+[tags.PSTRESS]
+types = ["real"]
+default = "0"
+wiki_categories = ["Ensembles", "Forces", "Ionic minimization", "Molecular dynamics"]
+url = "https://vasp.at/wiki/index.php/PSTRESS"
+revision = 25988
+block = "Langevin"
+summary = "External pressure (kB): target of NpT runs and of cell relaxations."
+batch = 1
+
+[tags.FBIAS_A]
+types = ["real (array)"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/FBIAS_A"
+revision = 29881
+
+[tags.FBIAS_D]
+types = ["real (array)"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/FBIAS_D"
+revision = 29882
+
+[tags.FBIAS_R0]
+types = ["real (array)"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/FBIAS_R0"
+revision = 29883
+
+[tags.HILLS_BIN]
+types = ["integer"]
+default = "NSW"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/HILLS_BIN"
+revision = 36172
+
+[tags.HILLS_H]
+types = ["real"]
+default = "10^{-3}"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/HILLS_H"
+revision = 26679
+
+[tags.HILLS_W]
+types = ["real"]
+default = "10^{-3}"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/HILLS_W"
+revision = 26681
+
+[tags.IMAGE_1]
+allowed = [["block construct"]]
+default = "None"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/IMAGE_1"
+revision = 37294
+
+[tags.INCREM]
+types = ["real array"]
+default = "0"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/INCREM"
+revision = 26809
+
+[tags.LBLUEOUT]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/LBLUEOUT"
+revision = 36167
+
+[tags.LTEMPER]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/LTEMPER"
+revision = 33094
+
+[tags.NTEMPER]
+types = ["integer"]
+default = "200"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/NTEMPER"
+revision = 33095
+
+[tags.OFIELD_A]
+types = ["real"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/OFIELD_A"
+revision = 26658
+
+[tags.OFIELD_KAPPA]
+types = ["real"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/OFIELD_KAPPA"
+revision = 35868
+
+[tags.OFIELD_Q6_FAR]
+types = ["real"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/OFIELD_Q6_FAR"
+revision = 26662
+
+[tags.OFIELD_Q6_NEAR]
+types = ["real"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/OFIELD_Q6_NEAR"
+revision = 26663
+
+[tags.SCALEE]
+types = ["real"]
+default = "1"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/SCALEE"
+revision = 26796
+
+[tags.SHAKEMAXITER]
+types = ["integer"]
+default = "1000"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/SHAKEMAXITER"
+revision = 36165
+
+[tags.SHAKETOL]
+types = ["real"]
+default = "10^{-5}"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/SHAKETOL"
+revision = 36168
+
+[tags.SHAKETOLSOFT]
+types = ["real"]
+default = "SHAKETOL"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/SHAKETOLSOFT"
+revision = 36166
+
+[tags.SPRING_K]
+types = ["real (array)"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/SPRING_K"
+revision = 29885
+
+[tags.SPRING_R0]
+types = ["real (array)"]
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/SPRING_R0"
+revision = 29886
+
+[tags.SPRING_V0]
+types = ["real (array)"]
+default = "0 for all coordinates with status=8 in ICONST."
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/SPRING_V0"
+revision = 29887
+
+[tags.TILAMBDA]
+allowed = [["real"]]
+default = "0.0"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/TILAMBDA"
+revision = 35579
+
+[tags.VCAIMAGES]
+types = ["real"]
+default = "-1"
+wiki_categories = ["Advanced molecular-dynamics sampling"]
+url = "https://vasp.at/wiki/index.php/VCAIMAGES"
+revision = 38173
+
+[tags.ML_LMLFF]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LMLFF"
+revision = 22182
+block = "Machine Learning"
+summary = "Switch on VASP's machine-learned force fields."
+batch = 1
+
+[tags.ML_MODE]
+allowed = [["train"], ["select"], ["refit"], ["refitbayesian"], ["run"], ["delta"], ["none"]]
+default = "none"
+since = "6.4.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MODE"
+revision = 38115
+block = "Machine Learning"
+summary = "What to do with the force field: train, select, refit, run, ..."
+batch = 1
+
+[tags.ML_MCONF]
+types = ["integer"]
+default = "see below"
+wiki_categories = ["Machine-learned force fields", "Memory"]
+url = "https://vasp.at/wiki/index.php/ML_MCONF"
+revision = 20334
+block = "Machine Learning"
+summary = "Maximum number of training structures kept in memory."
+batch = 1
+
+[tags.ML_MB]
+types = ["integer"]
+default = "see below"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MB"
+revision = 32824
+block = "Machine Learning"
+summary = "Maximum number of local reference configurations (basis functions of the kernel)."
+batch = 1
+
+[tags.ML_RCUT1]
+types = ["real"]
+default = "8.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_RCUT1"
+revision = 20396
+block = "Machine Learning"
+summary = "Cutoff radius (Angstrom) of the radial descriptor."
+batch = 1
+
+[tags.ML_RCUT2]
+types = ["real"]
+default = "5.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_RCUT2"
+revision = 20385
+block = "Machine Learning"
+summary = "Cutoff radius (Angstrom) of the angular descriptor."
+batch = 1
+
+[tags.ML_CTIFOR]
+types = ["real"]
+default = "0.002 if ML_CALGO = 0; 0.02 if ML_CALGO = 1"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_CTIFOR"
+revision = 27675
+block = "Machine Learning"
+summary = "Threshold of the estimated force error above which training adds a first-principles step."
+batch = 1
+
+[tags.ML_WTOTEN]
+types = ["real"]
+default = "0.005 if ML_IWEIGHT=1; 1.0 otherwise"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_WTOTEN"
+revision = 20743
+block = "Machine Learning"
+summary = "Weight of the energies in the fit."
+batch = 1
+
+[tags.ML_WTIFOR]
+types = ["real"]
+default = "0.05 if ML_IWEIGHT=1; 1.0 otherwise"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_WTIFOR"
+revision = 16662
+block = "Machine Learning"
+summary = "Weight of the forces in the fit."
+batch = 1
+
+[tags.ML_WTSIF]
+types = ["real"]
+default = "5.0 if ML_IWEIGHT=1; 1.0 otherwise"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_WTSIF"
+revision = 16664
+block = "Machine Learning"
+summary = "Weight of the stresses in the fit."
+batch = 1
+
+[tags.ML_AFILT2]
+types = ["real"]
+default = "0.002"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_AFILT2"
+revision = 16596
+
+[tags.ML_CALGO]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_CALGO"
+revision = 27674
+
+[tags.ML_CDOUB]
+types = ["real"]
+default = "4.0 for ML_MODE = select; 2.0 else"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_CDOUB"
+revision = 32817
+
+[tags.ML_CSIG]
+types = ["real"]
+default = "0.4"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_CSIG"
+revision = 25145
+
+[tags.ML_CSLOPE]
+types = ["real"]
+default = "0.2"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_CSLOPE"
+revision = 25143
+
+[tags.ML_CX]
+types = ["real"]
+default = "0.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_CX"
+revision = 25140
+
+[tags.ML_DESC_TYPE]
+types = ["integer"]
+default = "0"
+since = "6.4.3"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_DESC_TYPE"
+revision = 32859
+
+[tags.ML_EATOM_REF]
+types = ["real array"]
+default = "0.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_EATOM_REF"
+revision = 32818
+
+[tags.ML_EMPPOT_RCUT]
+types = ["real"]
+default = "0.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_EMPPOT_RCUT"
+revision = 34780
+
+[tags.ML_EPS_LOW]
+types = ["real"]
+default = "1E-11 for ML_MODE = SELECT, REFIT; 1E-9 else (vasp.6.3.0 default was 1E-10, see comments below)"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_EPS_LOW"
+revision = 20411
+
+[tags.ML_EPS_REG]
+types = ["real"]
+default = "1E-15"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_EPS_REG"
+revision = 17769
+
+[tags.ML_ESTBLOCK]
+types = ["integer"]
+default = "ML_OUTBLOCK"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_ESTBLOCK"
+revision = 36276
+
+[tags.ML_GRACE_MODEL]
+types = ["string"]
+default = "./SavedModel"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_GRACE_MODEL"
+revision = 35695
+
+[tags.ML_IAFILT2]
+types = ["integer"]
+default = "2"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_IAFILT2"
+revision = 18616
+
+[tags.ML_IALGO_LINREG]
+types = ["integer"]
+default = "4 if ML_MODE=refit; 1 otherwise"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_IALGO_LINREG"
+revision = 31448
+
+[tags.ML_ICOUPLE]
+types = ["integer array"]
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_ICOUPLE"
+revision = 16612
+
+[tags.ML_ICRITERIA]
+types = ["integer"]
+default = "3 if ML_MODE = SELECT and ML_CALGO = 0; 1 if ML_MODE and ML_CALGO = 0; 0 if ML_CALGO = 1"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_ICRITERIA"
+revision = 36300
+
+[tags.ML_IREG]
+types = ["integer"]
+default = "2"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_IREG"
+revision = 16615
+
+[tags.ML_ISCALE_TOTEN]
+types = ["integer"]
+default = "2"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_ISCALE_TOTEN"
+revision = 32823
+
+[tags.ML_ISTART]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_ISTART"
+revision = 22174
+
+[tags.ML_IWEIGHT]
+types = ["integer"]
+default = "3"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_IWEIGHT"
+revision = 31943
+
+[tags.ML_LAFILT2]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LAFILT2"
+revision = 16620
+
+[tags.ML_LBASIS_DISCARD]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LBASIS_DISCARD"
+revision = 26476
+
+[tags.ML_LCOUPLE]
+types = ["logical"]
+default = ".TRUE. if ML_LEMPPOT=.TRUE.; .FALSE. otherwise"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LCOUPLE"
+revision = 35686
+
+[tags.ML_LEATOM]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LEATOM"
+revision = 16624
+
+[tags.ML_LEMPPOT]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LEMPPOT"
+revision = 34754
+
+[tags.ML_LERR]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LERR"
+revision = 22227
+
+[tags.ML_LFAST]
+types = ["logical"]
+default = ".TRUE. for ML_MODE = refit; .FALSE. else"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LFAST"
+revision = 32849
+
+[tags.ML_LHEAT]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LHEAT"
+revision = 17626
+
+[tags.ML_LIB]
+types = ["logical"]
+default = ".TRUE. if compiled with VASPml library (precompiler flag -Dlibvaspml); .FALSE. else"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LIB"
+revision = 29884
+
+[tags.ML_LMAX2]
+types = ["integer"]
+default = "3 for ML_LAFILT2 = .TRUE.; 6 else"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LMAX2"
+revision = 20377
+
+[tags.ML_LSPARSDES]
+types = ["logical"]
+default = ".FALSE."
+since = "6.4.3"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LSPARSDES"
+revision = 26031
+
+[tags.ML_LUSE_NAMES]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_LUSE_NAMES"
+revision = 26028
+
+[tags.ML_MB_MIN]
+types = ["integer"]
+default = "3"
+since = "6.4.3"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MB_MIN"
+revision = 32857
+
+[tags.ML_MCONF_NEW]
+types = ["integer"]
+default = "5"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MCONF_NEW"
+revision = 32822
+
+[tags.ML_MHIS]
+types = ["integer"]
+default = "10"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MHIS"
+revision = 25142
+
+[tags.ML_MOPOT_DM]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MOPOT_DM"
+revision = 35109
+
+[tags.ML_MOPOT_IJM]
+types = ["integer array"]
+default = "none"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MOPOT_IJM"
+revision = 35137
+
+[tags.ML_MOPOT_NM]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MOPOT_NM"
+revision = 35107
+
+[tags.ML_MOPOT_RKM]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MOPOT_RKM"
+revision = 35111
+
+[tags.ML_MOPOT_RM]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MOPOT_RM"
+revision = 35110
+
+[tags.ML_MRB1]
+types = ["integer"]
+default = "12"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MRB1"
+revision = 20374
+
+[tags.ML_MRB2]
+types = ["integer"]
+default = "8"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_MRB2"
+revision = 20008
+
+[tags.ML_NATOM_COUPLED]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_NATOM_COUPLED"
+revision = 16643
+
+[tags.ML_NCSHMEM]
+types = ["integer"]
+default = "komplex see below VASP.6.6.0 or higher; Number of available ranks per computational node else"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_NCSHMEM"
+revision = 35190
+
+[tags.ML_NHYP]
+types = ["integer"]
+default = "4"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_NHYP"
+revision = 16644
+
+[tags.ML_NMDINT]
+types = ["integer"]
+default = "1 for ML_MODE = SELECT; 10 else"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_NMDINT"
+revision = 22750
+
+[tags.ML_NRANK_SPARSDES]
+types = ["integer"]
+default = "5"
+since = "6.4.3"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_NRANK_SPARSDES"
+revision = 24474
+
+[tags.ML_OUTBLOCK]
+types = ["integer"]
+default = "1 if 0<=VCAIMAGES<=1 and ML_LMLFF=.FALSE. in one of the two images; 10 else"
+since = "6.4.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_OUTBLOCK"
+revision = 35213
+
+[tags.ML_OUTPUT_MODE]
+types = ["integer"]
+default = "0 if ML_MODE = run; 1 else"
+since = "6.4.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_OUTPUT_MODE"
+revision = 32851
+
+[tags.ML_RCOUPLE]
+types = ["real"]
+default = "0.0 if ML_LEMPPOT=.TRUE.; 1.0 otherwise"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_RCOUPLE"
+revision = 35325
+
+[tags.ML_RDES_SPARSDES]
+types = ["real"]
+default = "0.5"
+since = "6.4.3"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_RDES_SPARSDES"
+revision = 24473
+
+[tags.ML_SCLC_CTIFOR]
+types = ["real"]
+default = "0.6"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SCLC_CTIFOR"
+revision = 25148
+
+[tags.ML_SIGV0]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SIGV0"
+revision = 20553
+
+[tags.ML_SIGW0]
+types = ["real"]
+default = "1E-7 for ML_MODE = REFIT; 1.0 else"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SIGW0"
+revision = 26081
+
+[tags.ML_SION1]
+types = ["real"]
+default = "0.5"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SION1"
+revision = 16658
+
+[tags.ML_SION2]
+types = ["real"]
+default = "ML_SION1"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SION2"
+revision = 16660
+
+[tags.ML_SRPOT_B0]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SRPOT_B0"
+revision = 35546
+
+[tags.ML_SRPOT_N0]
+types = ["integer"]
+default = "10"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SRPOT_N0"
+revision = 35548
+
+[tags.ML_SRPOT_S0]
+types = ["real"]
+default = "2.0"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_SRPOT_S0"
+revision = 35547
+
+[tags.ML_TYPE]
+allowed = [["kernel"], ["vasp"], ["grace"]]
+default = "kernel"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_TYPE"
+revision = 35694
+
+[tags.ML_W1]
+types = ["real"]
+default = "0.1"
+wiki_categories = ["Machine-learned force fields"]
+url = "https://vasp.at/wiki/index.php/ML_W1"
+revision = 16661
+
+[tags.IMAGES]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Parallelization", "Transition states"]
+url = "https://vasp.at/wiki/index.php/IMAGES"
+revision = 37269
+block = "Transition states (NEB, dimer)"
+summary = "Number of images of a nudged elastic band run (folders 01, 02, ...)."
+batch = 1
+
+[tags.SPRING]
+types = ["integer"]
+default = "-5"
+wiki_categories = ["Ionic minimization", "Transition states"]
+url = "https://vasp.at/wiki/index.php/SPRING"
+revision = 27428
+block = "Transition states (NEB, dimer)"
+summary = "Spring constant between images (eV/Angstrom^2); negative: nudged elastic band."
+batch = 1
+
+[tags.DIMER_DIST]
+types = ["real"]
+default = "0.01"
+wiki_categories = ["Molecules", "Transition states"]
+url = "https://vasp.at/wiki/index.php/DIMER_DIST"
+revision = 22488
+
+[tags.FINDIFF]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Transition states"]
+url = "https://vasp.at/wiki/index.php/FINDIFF"
+revision = 22767
+
+[tags.IRC_DELTA0]
+allowed = [["real"]]
+default = "0.0015"
+wiki_categories = ["Transition states"]
+url = "https://vasp.at/wiki/index.php/IRC_DELTA0"
+revision = 22773
+
+[tags.IRC_DIRECTION]
+allowed = [["-1"], ["1"]]
+default = "1"
+wiki_categories = ["Transition states"]
+url = "https://vasp.at/wiki/index.php/IRC_DIRECTION"
+revision = 22768
+
+[tags.IRC_MAXSTEP]
+allowed = [["real"]]
+default = "3.000"
+wiki_categories = ["Transition states"]
+url = "https://vasp.at/wiki/index.php/IRC_MAXSTEP"
+revision = 22783
+
+[tags.IRC_MINSTEP]
+allowed = [["real"]]
+default = "0.0250"
+wiki_categories = ["Transition states"]
+url = "https://vasp.at/wiki/index.php/IRC_MINSTEP"
+revision = 22781
+
+[tags.IRC_STOP]
+allowed = [["integer"]]
+default = "20"
+wiki_categories = ["Transition states"]
+url = "https://vasp.at/wiki/index.php/IRC_STOP"
+revision = 22772
+
+[tags.IRC_VNORM0]
+allowed = [["real"]]
+default = "0.002"
+wiki_categories = ["Transition states"]
+url = "https://vasp.at/wiki/index.php/IRC_VNORM0"
+revision = 22785
+
+[tags.MINROT]
+types = ["real"]
+default = "0.01"
+wiki_categories = ["Molecules", "Transition states"]
+url = "https://vasp.at/wiki/index.php/MINROT"
+revision = 22490
+
+[tags.STEP_MAX]
+types = ["real"]
+default = "0.1"
+wiki_categories = ["Molecules", "Transition states"]
+url = "https://vasp.at/wiki/index.php/STEP_MAX"
+revision = 22491
+
+[tags.STEP_SIZE]
+types = ["real"]
+default = "0.01"
+wiki_categories = ["Molecules", "Transition states"]
+url = "https://vasp.at/wiki/index.php/STEP_SIZE"
+revision = 22492
+
+[tags.CHECKPOINT_FD]
+allowed = [["CONTINUE"], ["RESET"], ["NONE"], ["SINGLE"]]
+default = "RESET"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/CHECKPOINT_FD"
+revision = 34625
+
+[tags.LPHON_DISPERSION]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+since = "6.3.2"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/LPHON_DISPERSION"
+revision = 18395
+
+[tags.LPHON_POLAR]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+since = "6.3.2"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/LPHON_POLAR"
+revision = 27678
+
+[tags.LPHON_READ_FORCE_CONSTANTS]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+since = "6.4.0"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/LPHON_READ_FORCE_CONSTANTS"
+revision = 18945
+
+[tags.PHON_BORN_CHARGES]
+types = ["3x3xnions real"]
+default = "None"
+since = "6.3.2"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_BORN_CHARGES"
+revision = 22584
+
+[tags.PHON_DIELECTRIC]
+types = ["3x3 real"]
+default = "None"
+since = "6.3.2"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_DIELECTRIC"
+revision = 22583
+
+[tags.PHON_DOS]
+allowed = [["0"], ["1"], ["2"]]
+default = "0"
+since = "6.4.0"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_DOS"
+revision = 18804
+
+[tags.PHON_G_CUTOFF]
+types = ["real"]
+default = "8.0"
+since = "6.3.2"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_G_CUTOFF"
+revision = 22585
+
+[tags.PHON_LBOSE]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Electron-phonon interactions", "Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_LBOSE"
+revision = 33380
+
+[tags.PHON_LMC]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions", "Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_LMC"
+revision = 33382
+
+[tags.PHON_NEDOS]
+types = ["integer"]
+default = "2000"
+since = "6.4.0"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_NEDOS"
+revision = 24233
+
+[tags.PHON_NSTRUCT]
+types = ["integer"]
+default = "none"
+wiki_categories = ["Electron-phonon interactions", "Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_NSTRUCT"
+revision = 33381
+
+[tags.PHON_NWRITE]
+types = ["integer"]
+default = "1"
+since = "6.3.2"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_NWRITE"
+revision = 22586
+
+[tags.PHON_SIGMA]
+types = ["real"]
+default = "0.0005 eV"
+since = "6.4.0"
+wiki_categories = ["Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_SIGMA"
+revision = 24232
+
+[tags.PHON_TLIST]
+types = ["real array"]
+default = "none"
+wiki_categories = ["Electron-phonon interactions", "Phonons"]
+url = "https://vasp.at/wiki/index.php/PHON_TLIST"
+revision = 33379
+
+[tags.LORBIT]
+allowed = [["0"], ["1"], ["2"], ["5"], ["10"], ["11"], ["12"]]
+default = "0"
+wiki_categories = ["Band structure", "Density of states", "Electronic ground-state properties", "Spin-orbit coupling"]
+url = "https://vasp.at/wiki/index.php/LORBIT"
+revision = 37170
+block = "Density of states and bands"
+summary = "Projected DOS and PROCAR: 10 to 12 use the PAW spheres (11: lm-resolved), 0 to 2 need RWIGS."
+batch = 1
+
+[tags.NEDOS]
+types = ["integer"]
+default = "301"
+wiki_categories = ["Density of states", "Dielectric properties"]
+url = "https://vasp.at/wiki/index.php/NEDOS"
+revision = 27011
+block = "Density of states and bands"
+summary = "Number of points of the DOS (and dielectric function) energy grid."
+batch = 1
+
+[tags.EMIN]
+types = ["real"]
+default = "lowest KS eigenvalue - \\Delta"
+wiki_categories = ["Density of states"]
+url = "https://vasp.at/wiki/index.php/EMIN"
+revision = 26951
+block = "Density of states and bands"
+summary = "Lower bound (eV) of the energy range of the DOS."
+batch = 1
+
+[tags.EMAX]
+types = ["real"]
+default = "highest KS eigenvalue + \\Delta"
+wiki_categories = ["Density of states"]
+url = "https://vasp.at/wiki/index.php/EMAX"
+revision = 26949
+block = "Density of states and bands"
+summary = "Upper bound (eV) of the energy range of the DOS."
+batch = 1
+
+[tags.RWIGS]
+types = ["real array"]
+default = "-1"
+wiki_categories = ["Magnetism", "POTCAR tag", "Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/RWIGS"
+revision = 27061
+block = "Density of states and bands"
+summary = "Wigner-Seitz radius (Angstrom) per species, for the projections when LORBIT < 10."
+batch = 1
+
+[tags.BANDGAP]
+allowed = [["COMPACT"], ["WEIGHT"], ["KPOINT"]]
+default = "COMPACT"
+wiki_categories = ["Electronic ground-state properties"]
+url = "https://vasp.at/wiki/index.php/BANDGAP"
+revision = 37606
+
+[tags.EFERMI]
+types = ["real"]
+allowed = [["MIDGAP"], ["LEGACY"]]
+default = "LEGACY"
+wiki_categories = ["Electronic ground-state properties"]
+url = "https://vasp.at/wiki/index.php/EFERMI"
+revision = 32630
+
+[tags.LDMATRIX]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Electronic ground-state properties", "Magnetism"]
+url = "https://vasp.at/wiki/index.php/LDMATRIX"
+revision = 37380
+
+[tags.LWRT_AUGMENTED_DENSITY]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["Charge density", "Electronic ground-state properties"]
+url = "https://vasp.at/wiki/index.php/LWRT_AUGMENTED_DENSITY"
+revision = 34639
+
+[tags.WRT_DENSITY]
+allowed = [["string"]]
+default = "None"
+wiki_categories = ["Charge density", "Electronic ground-state properties"]
+url = "https://vasp.at/wiki/index.php/WRT_DENSITY"
+revision = 37791
+
+[tags.WRT_POTENTIAL]
+allowed = [["string"]]
+default = "None"
+wiki_categories = ["Electronic ground-state properties", "Electrostatics", "Potential"]
+url = "https://vasp.at/wiki/index.php/WRT_POTENTIAL"
+revision = 37891
+
+[tags.LEPSILON]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LEPSILON"
+revision = 34646
+block = "Linear response and dielectric"
+summary = "Static dielectric tensor, Born effective charges and piezoelectric tensor by perturbation theory."
+batch = 1
+
+[tags.LOPTICS]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LOPTICS"
+revision = 31076
+block = "Linear response and dielectric"
+summary = "Frequency-dependent dielectric function after the ground state (needs extra empty bands)."
+batch = 1
+
+[tags.CSHIFT]
+types = ["real"]
+default = "0.1 for LOPTICS; OMEGAMAX*1.3 / max(NOMEGA,40) for GW calculations; 0.1 for BSE calculations/Casida TDDFT calculations; 0.1 for Time Evolution TDDFT calculations"
+wiki_categories = ["Dielectric properties", "GW", "Linear response", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/CSHIFT"
+revision = 26978
+block = "Linear response and dielectric"
+summary = "Complex shift (eV) broadening the dielectric function in the Kramers-Kronig transformation."
+batch = 1
+
+[tags.DEG_THRESHOLD]
+types = ["real"]
+default = "a formula: see the wiki page"
+wiki_categories = ["Linear response"]
+url = "https://vasp.at/wiki/index.php/DEG_THRESHOLD"
+revision = 36280
+
+[tags.EFIELD_PEAD]
+types = ["real array"]
+default = "3*0.01 if LCALCEPS=.TRUE.; 3*0.0 else"
+wiki_categories = ["Berry phases", "Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/EFIELD_PEAD"
+revision = 33129
+
+[tags.IGPAR]
+allowed = [["1"], ["2"], ["3"]]
+wiki_categories = ["Berry phases", "Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/IGPAR"
+revision = 31520
+
+[tags.IPEAD]
+allowed = [["1"], ["2"], ["3"], ["4"]]
+default = "4"
+wiki_categories = ["Berry phases", "Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/IPEAD"
+revision = 19210
+
+[tags.LBERRY]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Berry phases", "Dielectric properties", "Howto", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LBERRY"
+revision = 38339
+
+[tags.LCALCEPS]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Berry phases", "Dielectric properties", "Howto", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LCALCEPS"
+revision = 33371
+
+[tags.LCALCPOL]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Berry phases", "Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LCALCPOL"
+revision = 31524
+
+[tags.LNABLA]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LNABLA"
+revision = 18255
+
+[tags.LPEAD]
+allowed = [[".TRUE."], [".FALSE"]]
+default = ".FALSE."
+wiki_categories = ["Berry phases", "Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LPEAD"
+revision = 27977
+
+[tags.LRPA]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/LRPA"
+revision = 25292
+
+[tags.NPPSTR]
+types = ["integer"]
+wiki_categories = ["Berry phases", "Dielectric properties", "Linear response"]
+url = "https://vasp.at/wiki/index.php/NPPSTR"
+revision = 31526
+
+[tags.ELPH_DECOMPOSE]
+types = ["string"]
+default = "VDPR"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_DECOMPOSE"
+revision = 33076
+
+[tags.ELPH_DRIVER]
+allowed = [["el"], ["mels"]]
+default = "el"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_DRIVER"
+revision = 37379
+
+[tags.ELPH_IGNORE_IMAG_PHONONS]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_IGNORE_IMAG_PHONONS"
+revision = 32872
+
+[tags.ELPH_ISMEAR]
+types = ["integer"]
+condition = ">0"
+allowed = [["-15"], ["-14"], ["-5"], ["-4"], ["-1"], ["0"]]
+default = "0"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_ISMEAR"
+revision = 32980
+
+[tags.ELPH_KPAR]
+types = ["integer"]
+default = "number of MPI ranks / NCORE"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_KPAR"
+revision = 38349
+
+[tags.ELPH_KSPACING]
+types = ["real"]
+default = "0.5"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_KSPACING"
+revision = 27920
+
+[tags.ELPH_LR]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_LR"
+revision = 32879
+
+[tags.ELPH_MODE]
+types = ["string"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_MODE"
+revision = 32938
+
+[tags.ELPH_NBANDS]
+types = ["integer"]
+default = "NBANDS"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_NBANDS"
+revision = 31108
+
+[tags.ELPH_NBANDS_SUM]
+types = ["integer array"]
+default = "ELPH_NBANDS"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_NBANDS_SUM"
+revision = 32868
+
+[tags.ELPH_POT_FFT_MESH]
+types = ["real real real"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_POT_FFT_MESH"
+revision = 29446
+
+[tags.ELPH_POT_GENERATE]
+types = ["logical"]
+default = "False"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_POT_GENERATE"
+revision = 32886
+
+[tags.ELPH_POT_LATTICE]
+types = ["3x3 real"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_POT_LATTICE"
+revision = 32887
+
+[tags.ELPH_PREPARE]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_PREPARE"
+revision = 32888
+
+[tags.ELPH_RUN]
+types = ["logical"]
+default = ".false."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_RUN"
+revision = 32867
+
+[tags.ELPH_SCATTERING_APPROX]
+types = ["string"]
+default = "SERTA MRTA_LAMBDA"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SCATTERING_APPROX"
+revision = 32864
+
+[tags.ELPH_SELFEN_BAND_START]
+types = ["real"]
+default = "1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_BAND_START"
+revision = 27930
+
+[tags.ELPH_SELFEN_BAND_START_KP]
+types = ["integer"]
+default = "-1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_BAND_START_KP"
+revision = 37523
+
+[tags.ELPH_SELFEN_BAND_STOP]
+types = ["real"]
+default = "ELPH_NBANDS"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_BAND_STOP"
+revision = 27931
+
+[tags.ELPH_SELFEN_BAND_STOP_KP]
+types = ["integer"]
+default = "-1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_BAND_STOP_KP"
+revision = 37524
+
+[tags.ELPH_SELFEN_BROAD_TOL]
+types = ["real"]
+default = "1e-6"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_BROAD_TOL"
+revision = 32935
+
+[tags.ELPH_SELFEN_CARRIER_DEN]
+types = ["real array"]
+default = "0.0"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_CARRIER_DEN"
+revision = 32873
+
+[tags.ELPH_SELFEN_CARRIER_DEN_RANGE]
+types = ["real array"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_CARRIER_DEN_RANGE"
+revision = 34575
+
+[tags.ELPH_SELFEN_CARRIER_PER_CELL]
+types = ["real array"]
+default = "0.0"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_CARRIER_PER_CELL"
+revision = 32875
+
+[tags.ELPH_SELFEN_DELTA]
+types = ["real array"]
+default = "0.01"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_DELTA"
+revision = 37526
+
+[tags.ELPH_SELFEN_DW]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_DW"
+revision = 27935
+
+[tags.ELPH_SELFEN_ENERGY_WINDOW]
+types = ["real, real"]
+default = "0.0 0.0"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_ENERGY_WINDOW"
+revision = 32913
+
+[tags.ELPH_SELFEN_FAN]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_FAN"
+revision = 27936
+
+[tags.ELPH_SELFEN_GAPS]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_GAPS"
+revision = 33009
+
+[tags.ELPH_SELFEN_G_SKIP]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_G_SKIP"
+revision = 32738
+
+[tags.ELPH_SELFEN_IKPT]
+types = ["real array"]
+default = "All k-points"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_IKPT"
+revision = 27939
+
+[tags.ELPH_SELFEN_IMAG_SKIP]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_IMAG_SKIP"
+revision = 32992
+
+[tags.ELPH_SELFEN_KPTS]
+types = ["real array"]
+default = "All k-points"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_KPTS"
+revision = 27940
+
+[tags.ELPH_SELFEN_MU]
+types = ["real array"]
+default = "0.0"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_MU"
+revision = 32878
+
+[tags.ELPH_SELFEN_MU_RANGE]
+types = ["real array"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_MU_RANGE"
+revision = 32909
+
+[tags.ELPH_SELFEN_NW]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_NW"
+revision = 32869
+
+[tags.ELPH_SELFEN_STATIC]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_STATIC"
+revision = 27951
+
+[tags.ELPH_SELFEN_TEMPS]
+types = ["real array"]
+default = "0 100 200 300 400 500"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_TEMPS"
+revision = 32626
+
+[tags.ELPH_SELFEN_TEMPS_RANGE]
+types = ["real array"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_TEMPS_RANGE"
+revision = 32911
+
+[tags.ELPH_SELFEN_WRANGE]
+types = ["real"]
+default = "0"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_SELFEN_WRANGE"
+revision = 27949
+
+[tags.ELPH_TRANSPORT]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT"
+revision = 32891
+
+[tags.ELPH_TRANSPORT_DFERMI_TOL]
+types = ["real"]
+default = "1e-6"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT_DFERMI_TOL"
+revision = 32753
+
+[tags.ELPH_TRANSPORT_DRIVER]
+types = ["integer"]
+default = "2"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT_DRIVER"
+revision = 32881
+
+[tags.ELPH_TRANSPORT_EMAX]
+types = ["real"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT_EMAX"
+revision = 27945
+
+[tags.ELPH_TRANSPORT_EMAX_PLOT]
+types = ["real"]
+default = "a formula: see the wiki page"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT_EMAX_PLOT"
+revision = 32962
+
+[tags.ELPH_TRANSPORT_EMIN]
+types = ["real"]
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT_EMIN"
+revision = 27944
+
+[tags.ELPH_TRANSPORT_EMIN_PLOT]
+types = ["real"]
+default = "a formula: see the wiki page"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT_EMIN_PLOT"
+revision = 32961
+
+[tags.ELPH_TRANSPORT_NEDOS_PLOT]
+types = ["integer"]
+default = "-1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_TRANSPORT_NEDOS_PLOT"
+revision = 32965
+
+[tags.ELPH_USEBLAS]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_USEBLAS"
+revision = 32880
+
+[tags.ELPH_USERECIP]
+allowed = [["logical"]]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_USERECIP"
+revision = 37252
+
+[tags.ELPH_WF_CACHE_MB]
+allowed = [["real"]]
+default = "1000"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_WF_CACHE_MB"
+revision = 37241
+
+[tags.ELPH_WF_CACHE_PREFILL]
+allowed = [["logical"]]
+default = ".TRUE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_WF_CACHE_PREFILL"
+revision = 37222
+
+[tags.ELPH_WF_COMM_OPT]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_WF_COMM_OPT"
+revision = 32914
+
+[tags.ELPH_WF_REDISTRIBUTE]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_WF_REDISTRIBUTE"
+revision = 32991
+
+[tags.ELPH_WRITE_HDF5VEL]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_WRITE_HDF5VEL"
+revision = 31230
+
+[tags.ELPH_WRITE_TEXTVEL]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ELPH_WRITE_TEXTVEL"
+revision = 31231
+
+[tags.ENCUTLR]
+types = ["real"]
+default = "50 eV"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/ENCUTLR"
+revision = 27959
+
+[tags.IFC_ASR]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/IFC_ASR"
+revision = 32876
+
+[tags.IFC_LR]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/IFC_LR"
+revision = 32877
+
+[tags.TRANSPORT_NEDOS]
+types = ["integer"]
+default = "501"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/TRANSPORT_NEDOS"
+revision = 32984
+
+[tags.TRANSPORT_RELAXATION_TIME]
+types = ["real"]
+default = "1E-14"
+wiki_categories = ["Electron-phonon interactions"]
+url = "https://vasp.at/wiki/index.php/TRANSPORT_RELAXATION_TIME"
+revision = 32865
+
+[tags.DQ]
+types = ["real"]
+default = "0.001"
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/DQ"
+revision = 29599
+
+[tags.ICHIBARE]
+allowed = [["1"], ["2"], ["3"]]
+default = "1"
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/ICHIBARE"
+revision = 29603
+
+[tags.INMRPRINT]
+allowed = [["-1"], ["0"], ["1"]]
+default = "0"
+since = "6.6.0"
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/INMRPRINT"
+revision = 34243
+
+[tags.LBONE]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LBONE"
+revision = 29600
+
+[tags.LCHIMAG]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LCHIMAG"
+revision = 37785
+
+[tags.LEFG]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LEFG"
+revision = 30743
+
+[tags.LHYPERFINE]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+since = "5.3.2"
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LHYPERFINE"
+revision = 37371
+
+[tags.LLRAUG]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LLRAUG"
+revision = 29602
+
+[tags.LNICSALL]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LNICSALL"
+revision = 34599
+
+[tags.LNMRCAR]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LNMRCAR"
+revision = 34760
+
+[tags.LNMRLEG]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LNMRLEG"
+revision = 34241
+
+[tags.LNMRSHIELD]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LNMRSHIELD"
+revision = 34600
+
+[tags.LPOSNICS]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE. if POSNICS file is present."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LPOSNICS"
+revision = 34598
+
+[tags.LVGVAPPL]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LVGVAPPL"
+revision = 29601
+
+[tags.LVGVCALC]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/LVGVCALC"
+revision = 29604
+
+[tags.NGYROMAG]
+types = ["real array"]
+default = "NTYP*1.0"
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/NGYROMAG"
+revision = 30749
+
+[tags.NICS]
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/NICS"
+revision = 34570
+
+[tags."NMRCAR.magres"]
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/NMRCAR.magres"
+revision = 34765
+
+[tags.NUCIND]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/NUCIND"
+revision = 34906
+
+[tags.POSNICS]
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/POSNICS"
+revision = 34574
+
+[tags.QUAD_EFG]
+types = ["real array"]
+default = "NTYP*1.0"
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/QUAD_EFG"
+revision = 30853
+
+[tags.WRT_NMRCUR]
+allowed = [["0"], ["1"], ["2"], ["3"], ["4"]]
+default = "0"
+wiki_categories = ["NMR"]
+url = "https://vasp.at/wiki/index.php/WRT_NMRCUR"
+revision = 35862
+
+[tags.CH_AMPLIFICATION]
+types = ["real"]
+default = "1.0"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CH_AMPLIFICATION"
+revision = 30083
+
+[tags.CH_LSPEC]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CH_LSPEC"
+revision = 28405
+
+[tags.CH_NEDOS]
+types = ["integer"]
+default = "1000"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CH_NEDOS"
+revision = 28410
+
+[tags.CH_SIGMA]
+types = ["real"]
+default = "0.3"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CH_SIGMA"
+revision = 28409
+
+[tags.CLL]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CLL"
+revision = 28648
+
+[tags.CLN]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CLN"
+revision = 36617
+
+[tags.CLNT]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CLNT"
+revision = 28291
+
+[tags.CLZ]
+types = ["real"]
+default = "0"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/CLZ"
+revision = 28435
+
+[tags.ICORELEVEL]
+allowed = [["0"], ["1"], ["2"]]
+default = "0"
+wiki_categories = ["Dielectric properties", "Linear response", "XAS"]
+url = "https://vasp.at/wiki/index.php/ICORELEVEL"
+revision = 31344
+
+[tags.CUTOFF_MU]
+types = ["real"]
+condition = "( [real] )"
+default = "0.8 * Fermi level of a system with NUM_WANN orbitals occupied"
+wiki_categories = ["Wannier functions"]
+url = "https://vasp.at/wiki/index.php/CUTOFF_MU"
+revision = 32845
+
+[tags.CUTOFF_SIGMA]
+types = ["real"]
+condition = "( [real] )"
+default = "0.1"
+wiki_categories = ["Wannier functions"]
+url = "https://vasp.at/wiki/index.php/CUTOFF_SIGMA"
+revision = 32844
+
+[tags.CUTOFF_TYPE]
+allowed = [["erfc"], ["gaussian"], ["fermi"], ["num_wann"]]
+default = "erfc"
+wiki_categories = ["Wannier functions"]
+url = "https://vasp.at/wiki/index.php/CUTOFF_TYPE"
+revision = 32843
+
+[tags.K_MULTIPLY]
+types = ["integer array"]
+default = "-1 -1 -1 if not set in INCAR"
+wiki_categories = ["Constrained-random-phase approximation", "Many-body perturbation theory", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/K_MULTIPLY"
+revision = 35907
+
+[tags.LDOWNSAMPLE]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation", "Many-body perturbation theory", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LDOWNSAMPLE"
+revision = 35909
+
+[tags.LSCDM]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LSCDM"
+revision = 23559
+
+[tags.LWANNIER90]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LWANNIER90"
+revision = 30237
+
+[tags.LWANNIER90_RUN]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LWANNIER90_RUN"
+revision = 35704
+
+[tags.LWRITE_MMN_AMN]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".TRUE. if LWANNIER90=.TRUE.; .FALSE. otherwise"
+wiki_categories = ["Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LWRITE_MMN_AMN"
+revision = 18095
+
+[tags.LWRITE_UNK]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LWRITE_UNK"
+revision = 18096
+
+[tags.LWRITE_WANPROJ]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LWRITE_WANPROJ"
+revision = 30240
+
+[tags.NUM_WANN]
+types = ["integer"]
+default = "NBANDS"
+wiki_categories = ["Constrained-random-phase approximation", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/NUM_WANN"
+revision = 30236
+
+[tags.WANNIER90_WIN]
+types = ["string"]
+default = "None"
+wiki_categories = ["Wannier functions"]
+url = "https://vasp.at/wiki/index.php/WANNIER90_WIN"
+revision = 22341
+
+[tags.ENCUTGW]
+types = ["real"]
+default = "2/3 ENCUT"
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/ENCUTGW"
+revision = 20307
+
+[tags.ENCUTGWSOFT]
+types = ["real"]
+default = "ENCUTGW\\times 0.8 for ALGO=ACFDT; ENCUTGW\\times 0.8 as of VASP.6.3; ENCUTGW else"
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/ENCUTGWSOFT"
+revision = 26011
+
+[tags.ESTOP]
+types = ["real"]
+default = "0.05"
+wiki_categories = ["MP2"]
+url = "https://vasp.at/wiki/index.php/ESTOP"
+revision = 35882
+
+[tags.EVENONLYGW]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/EVENONLYGW"
+revision = 18000
+
+[tags.IALL_IN_ONE]
+types = ["integer"]
+default = "1 for LALL_IN_ONE=.TRUE. or NBANDS<0; -1 for LALL_IN_ONE=.FALSE."
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/IALL_IN_ONE"
+revision = 24267
+
+[tags.LALL_IN_ONE]
+allowed = [[".FALSE."], [".TRUE."]]
+default = ".FALSE. for NBANDS>0; .TRUE. for NBANDS<0"
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LALL_IN_ONE"
+revision = 24254
+
+[tags.LDISENTANGLED]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation"]
+url = "https://vasp.at/wiki/index.php/LDISENTANGLED"
+revision = 35237
+
+[tags.LFINITE_TEMPERATURE]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LFINITE_TEMPERATURE"
+revision = 24255
+
+[tags.LFOCKSTD]
+types = ["logical"]
+default = "False"
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LFOCKSTD"
+revision = 37848
+
+[tags.LMP2LT]
+allowed = [[".FALSE."], [".TRUE."]]
+default = ".FALSE."
+wiki_categories = ["MP2", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LMP2LT"
+revision = 24259
+
+[tags.LSCK]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["ACFDT", "GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LSCK"
+revision = 35875
+
+[tags.LSCRPA]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation"]
+url = "https://vasp.at/wiki/index.php/LSCRPA"
+revision = 35660
+
+[tags.LSELFENERGY]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LSELFENERGY"
+revision = 32808
+
+[tags.LSINGLES]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LSINGLES"
+revision = 24262
+
+[tags.LSMP2LT]
+allowed = [[".FALSE."], [".TRUE."]]
+default = ".FALSE."
+wiki_categories = ["MP2", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LSMP2LT"
+revision = 24263
+
+[tags.LSPECTRAL]
+allowed = [[".FALSE."], [".TRUE."]]
+default = ".TRUE. if NOMEGA>2"
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LSPECTRAL"
+revision = 18018
+
+[tags.LSPECTRALGW]
+allowed = [[".FALSE."], [".TRUE."]]
+default = ".FALSE."
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LSPECTRALGW"
+revision = 18019
+
+[tags.LTWO_CENTRE]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation"]
+url = "https://vasp.at/wiki/index.php/LTWO_CENTRE"
+revision = 36302
+
+[tags.LWEIGHTED]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Constrained-random-phase approximation"]
+url = "https://vasp.at/wiki/index.php/LWEIGHTED"
+revision = 35238
+
+[tags.MAXMEM]
+types = ["integer"]
+default = "2800 (VASP.5.4.4. and older), automatically set as of VASP.6"
+wiki_categories = ["GW", "Low-scaling GW and RPA", "Many-body perturbation theory", "Memory"]
+url = "https://vasp.at/wiki/index.php/MAXMEM"
+revision = 24269
+
+[tags.MSDGW_F]
+types = ["real"]
+default = "-1"
+wiki_categories = ["Constrained-random-phase approximation", "GW"]
+url = "https://vasp.at/wiki/index.php/MSDGW_F"
+revision = 36380
+
+[tags.NATURALO]
+types = ["integer"]
+default = "0; for low scaling GW type calculations the default is 4"
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NATURALO"
+revision = 27413
+
+[tags.NBANDSEXACT]
+types = ["integer"]
+default = "-1 for LALL_IN_ONE=.FALSE.; maximum number of plane waves for LALL_IN_ONE=.TRUE."
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBANDSEXACT"
+revision = 24272
+
+[tags.NBANDSGW]
+types = ["integer"]
+default = "twice the number of occupied states"
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBANDSGW"
+revision = 18031
+
+[tags.NBANDS_WAVE]
+types = ["integer"]
+default = "NBANDSGW for LALL_IN_ONE=.TRUE. and NBANDS<1; NBANDS for LALL_IN_ONE=.TRUE. and NBANDS>0; NBANDSEXACT for LALL_IN_ONE=.FALSE. and NBANDS<1; NBANDS for LALL_IN_ONE=.FALSE. and NBANDS>0"
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBANDS_WAVE"
+revision = 24555
+
+[tags.NCRPA_BANDS]
+types = ["integer array"]
+wiki_categories = ["Constrained-random-phase approximation", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NCRPA_BANDS"
+revision = 35239
+
+[tags.NELMGW]
+types = ["integer"]
+default = "1"
+wiki_categories = ["GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NELMGW"
+revision = 26712
+
+[tags.NOMEGA]
+types = ["integer"]
+default = "100 for GW calculations; 12 for ACFDT calculations"
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NOMEGA"
+revision = 33377
+
+[tags.NOMEGAR]
+types = ["integer"]
+default = "NOMEGA for GW calculations; 0 for ACFDT calculations"
+wiki_categories = ["ACFDT", "GW"]
+url = "https://vasp.at/wiki/index.php/NOMEGAR"
+revision = 16970
+
+[tags.NSTORB]
+types = ["integer"]
+default = "-1"
+wiki_categories = ["MP2", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NSTORB"
+revision = 35870
+
+[tags.ODDONLYGW]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/ODDONLYGW"
+revision = 18044
+
+[tags.OMEGAMAX]
+types = ["real"]
+default = "outermost node in dielectric function \\epsilon(\\omega)/1.3"
+wiki_categories = ["GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/OMEGAMAX"
+revision = 31075
+
+[tags.OMEGAMIN]
+types = ["real"]
+default = "minimum transition energy (0.05 for metals)"
+wiki_categories = ["ACFDT", "GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/OMEGAMIN"
+revision = 18046
+
+[tags.OMEGATL]
+types = ["real"]
+default = "10 \\times outermost node in dielectric function \\epsilon(\\omega)"
+wiki_categories = ["ACFDT", "GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/OMEGATL"
+revision = 18047
+
+[tags.VCUTOFF]
+types = ["real"]
+default = "1.1 ENCUTGW"
+wiki_categories = ["Constrained-random-phase approximation", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/VCUTOFF"
+revision = 30233
+
+[tags.ANTIRES]
+allowed = [["0"], ["1"], ["2"]]
+default = "0"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/ANTIRES"
+revision = 15891
+
+[tags.BSEELECTRON]
+types = ["real array"]
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/BSEELECTRON"
+revision = 24373
+
+[tags.BSEHOLE]
+types = ["real array"]
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/BSEHOLE"
+revision = 24372
+
+[tags.BSEPREC]
+allowed = [["Low"], ["Medium"], ["High"], ["Accurate"]]
+default = "Medium"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/BSEPREC"
+revision = 31968
+
+[tags.IBSE]
+allowed = [["0"], ["1"], ["2"], ["3"]]
+default = "2"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/IBSE"
+revision = 37229
+
+[tags.IEPSILON]
+allowed = [["1"], ["2"], ["3"], ["4"]]
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/IEPSILON"
+revision = 15949
+
+[tags.KPOINT_BSE]
+types = ["integer"]
+condition = "(optionally [integer],[integer],[integer])"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/KPOINT_BSE"
+revision = 36381
+
+[tags.LADDER]
+types = ["logical"]
+default = ".NOT. LRPA"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LADDER"
+revision = 33016
+
+[tags.LANCZOSTHR]
+types = ["real"]
+default = "10^{-3}"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LANCZOSTHR"
+revision = 31823
+
+[tags.LFXC]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LFXC"
+revision = 37075
+
+[tags.LHARTREE]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LHARTREE"
+revision = 33015
+
+[tags.LTRIPLET]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/LTRIPLET"
+revision = 22325
+
+[tags.NBANDSO]
+types = ["integer"]
+default = "number of occupied orbitals"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBANDSO"
+revision = 17869
+
+[tags.NBANDSV]
+types = ["integer"]
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBANDSV"
+revision = 17873
+
+[tags.NBSEBLOCKO]
+types = ["integer"]
+default = "-1"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBSEBLOCKO"
+revision = 27485
+
+[tags.NBSEBLOCKV]
+types = ["integer"]
+default = "-1"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBSEBLOCKV"
+revision = 27481
+
+[tags.NBSEEIG]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NBSEEIG"
+revision = 26034
+
+[tags.NOMEGA_DUMP]
+types = ["integer"]
+default = "-1"
+wiki_categories = ["Bethe-Salpeter equations", "Constrained-random-phase approximation", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/NOMEGA_DUMP"
+revision = 30229
+
+[tags.SCISSOR]
+types = ["real"]
+default = "0"
+wiki_categories = ["Bethe-Salpeter equations", "GW", "Many-body perturbation theory"]
+url = "https://vasp.at/wiki/index.php/SCISSOR"
+revision = 25097
+
+[tags.NCORE]
+types = ["integer"]
+default = "1"
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/NCORE"
+revision = 34976
+block = "Parallelisation and efficiency"
+summary = "Number of MPI ranks sharing the work on one band."
+batch = 1
+
+[tags.KPAR]
+types = ["integer"]
+default = "1"
+since = "5.3.2"
+wiki_categories = ["MP2", "Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/KPAR"
+revision = 36272
+block = "Parallelisation and efficiency"
+summary = "Number of groups of k-points treated in parallel."
+batch = 1
+
+[tags.NPAR]
+types = ["integer"]
+default = "available ranks"
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/NPAR"
+revision = 34975
+block = "Parallelisation and efficiency"
+summary = "Number of bands treated in parallel; older form of NCORE (set only one of them)."
+batch = 1
+
+[tags.NSIM]
+types = ["integer"]
+default = "4"
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/NSIM"
+revision = 32108
+block = "Parallelisation and efficiency"
+summary = "Number of bands optimised together by RMM-DIIS (blocking)."
+batch = 1
+
+[tags.LPLANE]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/LPLANE"
+revision = 16867
+block = "Parallelisation and efficiency"
+summary = "Plane-wise distribution of the real-space data, to reduce communication."
+batch = 1
+
+[tags.LASYNC]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/LASYNC"
+revision = 17936
+
+[tags.LSCAAWARE]
+types = ["logical"]
+default = ".TRUE. if VASP is compiled with scaLAPACK support (precompiler flag -DscaLAPACK); .FALSE. otherwise"
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/LSCAAWARE"
+revision = 16870
+
+[tags.LSCALAPACK]
+types = ["logical"]
+default = ".TRUE. if VASP is compiled with scaLAPACK support (precompiler flag -DscaLAPACK); .FALSE. otherwise"
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/LSCALAPACK"
+revision = 16871
+
+[tags.LSCALU]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/LSCALU"
+revision = 16874
+
+[tags.LUSENCCL]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/LUSENCCL"
+revision = 18490
+
+[tags.NBLK]
+types = ["integer"]
+default = "-1 VASP.4.6; 256 in VASP.5.2, if dfast"
+wiki_categories = ["Performance"]
+url = "https://vasp.at/wiki/index.php/NBLK"
+revision = 16937
+
+[tags.NBLOCK_FOCK]
+types = ["integer"]
+default = "64 CPU build; 32 GPU build (OpenACC/OpenMP offload)); OMP_NUM_THREADS CPU build that is compiled with OpenMP support and threading is active (OMP_NUM_THREADS > 1)"
+wiki_categories = ["Hybrid functionals", "Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/NBLOCK_FOCK"
+revision = 35690
+
+[tags.NCORE_IN_IMAGE1]
+types = ["integer"]
+default = "0"
+wiki_categories = ["Advanced molecular-dynamics sampling", "Parallelization"]
+url = "https://vasp.at/wiki/index.php/NCORE_IN_IMAGE1"
+revision = 26797
+
+[tags.NOMEGAPAR]
+types = ["integer"]
+default = "NOMEGA used in low scaling GW and RPA/ACFDT calculations."
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory", "Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/NOMEGAPAR"
+revision = 24276
+
+[tags.NTAUPAR]
+types = ["integer"]
+default = "depends on MAXMEM used in low scaling GW and RPA/ACFDT calculations."
+wiki_categories = ["ACFDT", "GW", "Low-scaling GW and RPA", "Many-body perturbation theory", "Memory", "Parallelization", "Performance"]
+url = "https://vasp.at/wiki/index.php/NTAUPAR"
+revision = 24279
+
+[tags.PFLAT]
+types = ["logical"]
+wiki_categories = ["Performance"]
+url = "https://vasp.at/wiki/index.php/PFLAT"
+revision = 16988
+
+[tags.PLEVEL]
+types = ["integer"]
+wiki_categories = ["Performance"]
+url = "https://vasp.at/wiki/index.php/PLEVEL"
+revision = 27063
+
+[tags.PROUTINE]
+types = ["integer"]
+wiki_categories = ["Performance"]
+url = "https://vasp.at/wiki/index.php/PROUTINE"
+revision = 16992
+
+[tags.PTHRESHOLD]
+types = ["real"]
+wiki_categories = ["Performance"]
+url = "https://vasp.at/wiki/index.php/PTHRESHOLD"
+revision = 16993
+
+[tags.STOP_ON]
+allowed = [["Error"], ["Alert"]]
+default = "Error"
+wiki_categories = ["Performance"]
+url = "https://vasp.at/wiki/index.php/STOP_ON"
+revision = 27225
+
+[tags.LCHARG]
+types = ["logical"]
+default = ".True."
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/LCHARG"
+revision = 37108
+block = "Charge density and output files"
+summary = "Write CHGCAR and CHG at the end."
+batch = 1
+
+[tags.LWAVE]
+types = ["logical"]
+default = ".TRUE."
+wiki_categories = ["Electronic minimization", "Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/LWAVE"
+revision = 37111
+block = "Charge density and output files"
+summary = "Write WAVECAR at the end."
+batch = 1
+
+[tags.LVTOT]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electronic ground-state properties", "Potential"]
+url = "https://vasp.at/wiki/index.php/LVTOT"
+revision = 27052
+block = "Charge density and output files"
+summary = "Write the total local potential to LOCPOT."
+batch = 1
+
+[tags.LVHAR]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Electrostatics", "Potential"]
+url = "https://vasp.at/wiki/index.php/LVHAR"
+revision = 24756
+block = "Charge density and output files"
+summary = "Write the ionic plus Hartree potential to LOCPOT (work functions)."
+batch = 1
+
+[tags.LAECHG]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Charge density", "Projector-augmented-wave method"]
+url = "https://vasp.at/wiki/index.php/LAECHG"
+revision = 27070
+block = "Charge density and output files"
+summary = "Write the all-electron charge density (AECCAR0, AECCAR1, AECCAR2; for Bader analysis)."
+batch = 1
+
+[tags.LELF]
+allowed = [[".TRUE."], [".FALSE."]]
+default = ".FALSE."
+wiki_categories = ["Electronic ground-state properties"]
+url = "https://vasp.at/wiki/index.php/LELF"
+revision = 38346
+block = "Charge density and output files"
+summary = "Write the electron localisation function to ELFCAR."
+batch = 1
+
+[tags.NWRITE]
+allowed = [["0"], ["1"], ["2"], ["3"], ["4"]]
+default = "2"
+wiki_categories = ["Electronic minimization", "Forces", "Ionic minimization", "Performance", "Symmetry"]
+url = "https://vasp.at/wiki/index.php/NWRITE"
+revision = 38316
+block = "Charge density and output files"
+summary = "How much is written to OUTCAR (0: least, 4: most)."
+batch = 1
+
+[tags.LSYNCH5]
+types = ["logical"]
+default = ".FALSE."
+url = "https://vasp.at/wiki/index.php/LSYNCH5"
+revision = 27700
+block = "Charge density and output files"
+summary = "Keep vaspout.h5 synchronised while VASP runs (to read it during the run)."
+batch = 1
+
+[tags.LWAVEH5]
+types = ["logical"]
+default = "LH5"
+url = "https://vasp.at/wiki/index.php/LWAVEH5"
+revision = 37115
+block = "Charge density and output files"
+summary = "Write the wavefunctions to vaspwave.h5 at the end (HDF5 build of VASP)."
+batch = 1
+
+[tags.EINT]
+types = ["real1", "real1"]
+condition = "[real2]"
+default = "not set"
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/EINT"
+revision = 27582
+
+[tags.IBAND]
+types = ["integer array"]
+default = "not set"
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/IBAND"
+revision = 27580
+
+[tags.KPUSE]
+types = ["integer array"]
+default = "not set"
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/KPUSE"
+revision = 27583
+
+[tags.LCHARGH5]
+types = ["logical"]
+default = "LH5"
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/LCHARGH5"
+revision = 37114
+
+[tags.LH5]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/LH5"
+revision = 37113
+
+[tags.LOCPROJ]
+allowed = [[": :"]]
+default = "None"
+wiki_categories = ["Files", "Wannier functions"]
+url = "https://vasp.at/wiki/index.php/LOCPROJ"
+revision = 26048
+
+[tags.LPARD]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/LPARD"
+revision = 27579
+
+[tags.LPARDH5]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/LPARDH5"
+revision = 31720
+
+[tags.LSEPB]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/LSEPB"
+revision = 32810
+
+[tags.LSEPK]
+types = ["logical"]
+default = ".FALSE."
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/LSEPK"
+revision = 32854
+
+[tags.NBMOD]
+types = ["positive integer"]
+allowed = [["-3"], ["-2"], ["-1"], ["0"]]
+default = "n if IBAND is set and contains n values; -2 if EINT is set and IBAND is not set; -1 if neither EINT nor IBAND are set"
+wiki_categories = ["Charge density"]
+url = "https://vasp.at/wiki/index.php/NBMOD"
+revision = 27581
+
+[tags."PLUGINS/STRUCTURE"]
+allowed = [[".True."], [".False."]]
+default = ".False."
+url = "https://vasp.at/wiki/index.php/PLUGINS/STRUCTURE"
+revision = 34751
+block = "Python plugins"
+summary = "Call the structure Python plugin at every ionic step."
+batch = 1
+
+[tags."PLUGINS/FORCE_AND_STRESS"]
+allowed = [[".True."], [".False."]]
+default = ".False."
+url = "https://vasp.at/wiki/index.php/PLUGINS/FORCE_AND_STRESS"
+revision = 34748
+block = "Python plugins"
+summary = "Call the force and stress Python plugin at every ionic step."
+batch = 1
+
+[tags."PLUGINS/LOCAL_POTENTIAL"]
+allowed = [[".True."], [".False."]]
+default = ".False."
+url = "https://vasp.at/wiki/index.php/PLUGINS/LOCAL_POTENTIAL"
+revision = 34749
+block = "Python plugins"
+summary = "Call the local potential Python plugin at every electronic step."
+batch = 1
+
+[tags."PLUGINS/MACHINE_LEARNING"]
+allowed = [[".True."], [".False."]]
+default = ".False."
+url = "https://vasp.at/wiki/index.php/PLUGINS/MACHINE_LEARNING"
+revision = 34715
+block = "Python plugins"
+summary = "Call the machine learning Python plugin at every ionic step."
+batch = 1
+
+[tags."PLUGINS/ML_MODE"]
+allowed = [["none"], ["run"]]
+default = "none"
+url = "https://vasp.at/wiki/index.php/PLUGINS/ML_MODE"
+revision = 34743
+block = "Python plugins"
+summary = "Mode of the force and stress plugins: none or run."
+batch = 1
+
+[tags."PLUGINS/NEIGHBOR_CUTOFF"]
+types = ["real"]
+url = "https://vasp.at/wiki/index.php/PLUGINS/NEIGHBOR_CUTOFF"
+revision = 34742
+block = "Python plugins"
+summary = "Cutoff of the neighbour list passed to the Python plugins; unset: empty list."
+batch = 1
+
+[tags."PLUGINS/ML_OUTBLOCK"]
+types = ["integer"]
+default = "1"
+url = "https://vasp.at/wiki/index.php/PLUGINS/ML_OUTBLOCK"
+revision = 34746
+block = "Python plugins"
+summary = "As ML_OUTBLOCK, for force fields run through plugins."
+batch = 1
+
+[tags."PLUGINS/ML_OUTPUT_MODE"]
+types = ["integer"]
+default = "1"
+url = "https://vasp.at/wiki/index.php/PLUGINS/ML_OUTPUT_MODE"
+revision = 34752
+block = "Python plugins"
+summary = "As ML_OUTPUT_MODE, for force fields run through plugins."
+batch = 1
+
+[tags.KPOINTS_OPT_NKBATCH]
+allowed = [["Number of k-points in the irreducible Brillouin zone of the self-consistent calculation."]]
+wiki_categories = ["Memory", "VASP"]
+url = "https://vasp.at/wiki/index.php/KPOINTS_OPT_NKBATCH"
+revision = 22352
+
+[tags.Profiling]
+wiki_categories = ["Installation", "Performance", "VASP"]
+url = "https://vasp.at/wiki/index.php/Profiling"
+revision = 16991
+
+[tags.RANDOM_GENERATOR]
+allowed = [["default"], ["pcg_32"]]
+wiki_categories = ["Calculation setup"]
+url = "https://vasp.at/wiki/index.php/RANDOM_GENERATOR"
+revision = 32915
