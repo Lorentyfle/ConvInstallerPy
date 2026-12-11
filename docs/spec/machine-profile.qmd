@@ -119,7 +119,8 @@ an unknown key or a wrong type is an error, not a silent default.
 
 ## Presets
 
-Presets ship with the package for LUMI, AAU AI Cloud and BioCloud. They hold
+Presets ship with the package for AAU AI Cloud and BioCloud (the main
+targets), then LUMI. They hold
 what cannot be detected from a login node (target GPU, account, bind
 directories, site image to stack on). They are data files, not code, and a
 user can add their own.

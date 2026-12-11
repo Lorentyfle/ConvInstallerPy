@@ -72,10 +72,11 @@ machine  ───────────────────────�
 ## Milestones
 
 0. Package skeleton and this specification.
-1. Machine detection, profile format, presets (LUMI, AAU AI Cloud, BioCloud),
-   known-issue rules.
-2. LAMMPS: CPU, then GPU with Kokkos (CUDA, HIP), then the ML force field
-   plugins; all four backends.
+1. Machine detection, profile format, presets, known-issue rules. Presets
+   for AAU AI Cloud and BioCloud first (where most installs happen), LUMI
+   after.
+2. LAMMPS: CPU, then GPU with Kokkos (CUDA first, then HIP), then the ML
+   force field plugins; all four backends.
 3. CONQUEST.
 4. VASP: from a tarball, or from a site module.
 5. Build runner and command line interface.
