@@ -1,0 +1,54 @@
+Bootstrap: docker
+From: ubuntu:24.04
+# ConvInstallerPy in a container: Python 3.12 and the package, to run "convinstaller" (detect --from, generate)
+# on machines whose own Python is too old (AI Cloud login: 3.8).
+# Not for the two other steps: the probe (collect_machine_info.sh) runs on the host, never in here, and the
+# builds use the host's apptainer through the generated Slurm jobs (no apptainer inside apptainer).
+# Source: a copy of the repository in ./libraries/ConvInstallerPy/ (git clone or git archive, not the
+# working folder: its .pixi/ is several GB). Build: sbatch job_build_convinstallerpy (see READ_ME.txt).
+
+%files
+    ./libraries/ConvInstallerPy/ ./ConvInstallerPy/
+
+%environment
+    export LC_ALL=C.UTF-8
+    export PYTHONNOUSERSITE=1          # ignore ~/.local packages from the host home
+    export PATH=/opt/venv/bin:$PATH    # venv python is the default python
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    # Mount points of the cluster bind paths. Here and not in %setup: %setup runs on the host, with
+    # ${APPTAINER_ROOTFS} (Apptainer) or ${SINGULARITY_ROOTFS} (Singularity) -> empty on the other one: mkdir /raw_data.
+    mkdir -p /raw_data /projects /databases
+    mkdir -p /build_tmp                # node /tmp may not be writable / big enough during the build
+    export TMPDIR=/build_tmp
+
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        git ca-certificates \
+        python3 python3-venv python3-pip
+    rm -rf /var/lib/apt/lists/*
+
+    # Isolated venv: no --break-system-packages, no fight with Debians pip
+    python3 -m venv /opt/venv
+    . /opt/venv/bin/activate
+    export PIP_NO_CACHE_DIR=1
+
+    pip install --upgrade pip setuptools wheel
+
+    echo "========== ConvInstallerPy =========="
+    # Pure Python (jinja2, tomli-w): no compiler needed.
+    cd /ConvInstallerPy/ConvInstallerPy/
+    pwd
+    pip install .
+    cd /
+    rm -rf /build_tmp
+
+%test
+    python --version
+    python -c "import convinstallerpy, jinja2, tomli_w; print('imports OK, convinstallerpy', convinstallerpy.__version__, '| jinja2', jinja2.__version__)"
+
+%labels
+    Author T.Jamin
+    Version ConvInstallerPy-0.1.0

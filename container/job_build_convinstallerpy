@@ -1,0 +1,35 @@
+#!/usr/bin/bash -l
+#SBATCH --job-name=build_convinstallerpy
+#SBATCH --output=%x_%j.out     # <job name>_<slurm id>.out (stdout + stderr)
+#SBATCH --partition=interactive
+#SBATCH --time=01:00:00
+#SBATCH --mem=8G
+#SBATCH --cpus-per-task=2
+## Build of the ConvInstallerPy container on BioCloud (interactive partition = bio-node02, where the
+## other containers are built with --fakeroot). Pure Python: no compilation, a few minutes.
+## AI Cloud: --partition=prioritized and --qos=normal instead of --partition=interactive.
+## Submit from this folder (convinstallerpy.def and libraries/ConvInstallerPy/ next to it):
+## sbatch job_build_convinstallerpy
+START_DATE=`date`
+
+export OMP_NUM_THREADS=1
+
+## CORE INPUT FILES
+DEF="convinstallerpy.def"
+OUT_SIF="convinstallerpy.sif"
+BUILD_TMP="${SLURM_SUBMIT_DIR}/build_tmp"   # Image layers + build files: not the node /tmp.
+
+mkdir -p ${BUILD_TMP}
+export SINGULARITY_TMPDIR=${BUILD_TMP}
+export SINGULARITY_CACHEDIR=${BUILD_TMP}
+export APPTAINER_TMPDIR=${BUILD_TMP}
+export APPTAINER_CACHEDIR=${BUILD_TMP}
+
+cd "$SLURM_SUBMIT_DIR" || exit 1
+srun singularity build --fakeroot --force ${OUT_SIF} ${DEF}
+ls -lh ${OUT_SIF}
+rm -rf ${BUILD_TMP}
+
+END_DATE=`date`
+echo "Job started at: $START_DATE"
+echo "Job finished at: $END_DATE"

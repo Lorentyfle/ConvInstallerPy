@@ -20,3 +20,8 @@ docs/.quarto/
 **/*.quarto_ipynb*
 
 .DS_Store
+
+# Container builds (container/READ_ME.txt): images, repository copies, build files
+*.sif
+container/libraries/
+container/build_tmp/
