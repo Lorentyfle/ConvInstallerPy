@@ -14,8 +14,12 @@ must follow it; when the two disagree, the spec is fixed first.
 
 In scope:
 
-- Find out what a machine has, and write it to a **machine profile** the user
-  checks and edits ([Machine profile](spec/machine-profile.qmd)).
+- Find out what a machine has, with a bash **probe script** run on the
+  machine, and write it to a **machine profile** the user checks and edits
+  ([Machine profile](spec/machine-profile.qmd)).
+- Respect what the user may do: native builds need missing system packages
+  installed only with `admin_privileges = true`, and fall back to a container
+  build otherwise or when they fail.
 - Apply fixes for **known issues** of specific software versions
   automatically, and visibly ([Known issues](spec/known-issues.qmd)).
 - Write a **build recipe** for one code and one **backend**, plus a Slurm job
@@ -23,7 +27,9 @@ In scope:
   Backends: Apptainer `.def`, Dockerfile, native build, and a container
   stacked on an HPC site image (e.g. LUMI `ccpe`).
 - Run the build on request: locally, or by submitting the Slurm job.
-- A Python API and a command line interface (`convinstaller`).
+- A Python API and a command line interface (`convinstaller`), usable from
+  pixi or from the package's own Apptainer image
+  (`container/convinstallerpy.def`).
 
 Later versions (not designed yet, see [Later work](#later-work)):
 
@@ -53,19 +59,23 @@ Later versions (not designed yet, see [Later work](#later-work)):
 ## Flow
 
 ```
-            convinstaller detect                  user checks / edits
-machine  ───────────────────────▶  profile.toml  ◀──────────────────────
-                 ▲                      │
-     preset (lumi, aicloud, …)          │ + known-issue rules
-                                        ▼
+collect_machine_info.sh        bash, on the machine itself (login or compute node)
+        │
+        ▼
+   probe output  ──▶  convinstaller detect --from <output>  ◀── preset (aicloud, biocloud, …)
+                                    │
+                                    ▼
+                 profile.toml  (+ known-issue rules; the user checks and edits it)
+                                    │
+                                    ▼
             convinstaller generate <code> --backend <backend>
-                                        │
-                                        ▼
+                                    │
+                                    ▼
         build folder: recipe (.def / Dockerfile / build.sh), Slurm job,
                       copy of the profile used, plan.json, README
-                                        │
+                                    │
             convinstaller build <folder> [--run | --submit]
-                                        ▼
+                                    ▼
                       installed code, then its test
 ```
 

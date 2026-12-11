@@ -69,6 +69,25 @@ can be read without reading templates.
 | `native` | `build.sh` installing into a prefix, and an environment script (and a module file if the host has a module system) | `bash build.sh` |
 | `stacked` | `.def` with `Bootstrap: localimage` from the site image in `container.stack_on` | the site's build procedure (e.g. LUMI `ccpe-extensions`) |
 
+### Privileges {#privileges}
+
+A native build installs nothing outside its prefix, except the system
+packages its plan needs and the machine lacks (e.g. `gfortran`,
+ScaLAPACK). So, for `--backend native`:
+
+| Missing system packages? | `admin_privileges` | What is generated |
+|---|---|---|
+| none (all requirements found, e.g. in modules) | any | native build |
+| some | `true` | native build, installing them with the package manager first |
+| some | `false` | no native build: the container recipe, and a message saying why |
+
+With `fallback_to_container = true` (default), a native build folder also
+holds the Apptainer recipe, and the build job builds the container if the
+native build fails, saying so in its output. The default backend, when none
+is given, is therefore native when allowed, container otherwise.
+
+### Templates
+
 Each backend has one Jinja2 template per file type; the build plan fills it.
 The container backends create the profile's `container.bind_dirs` in
 `%setup`, set `TMPDIR` when `host.tmpdir` is set, and copy the VASP tarball in

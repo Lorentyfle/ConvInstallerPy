@@ -18,11 +18,30 @@ parts:
   Detected when the build host is a compute node, otherwise taken from a
   preset or written by the user.
 
-## What detection looks for
+## Detection: a probe script, then parsing
 
-Detection only reads: it runs the commands below with a timeout and never
-loads modules or changes the environment. A command that is missing or fails
-leaves its fields empty; it is not an error.
+Detection has two steps, so it works on any node:
+
+1. **Probe.** A bash script, `collect_machine_info.sh`, runs on the node
+   (login node, or compute node through `srun`) and prints the output of the
+   commands below, one labelled section each. It needs only bash: no Python,
+   so a login node with an old Python (AI Cloud: 3.8) is no problem, and it
+   must run on the host, not in a container (a container would show its own
+   OS and libraries, not the machine's).
+2. **Parse.** `convinstaller detect --from <probe output>` reads that output,
+   wherever ConvInstallerPy runs (pixi, its container, another machine), and
+   writes the profile.
+
+The script ships inside the package (`convinstaller probe-script` writes it
+out), and its recorded outputs from real machines are the inputs of the
+detection tests, so what is tested is exactly what runs.
+
+The probe only reads: every command has a timeout, no module is loaded, no
+environment is dumped. It never calls `sudo`: on clusters a failed `sudo`
+attempt is logged and reported to the administrators. Whether the user may
+install system packages is therefore an input, not detected
+(`host.admin_privileges`, below). A command that is missing or fails leaves
+its fields empty; it is not an error.
 
 | Field | How it is found |
 |---|---|
@@ -32,12 +51,13 @@ leaves its fields empty; it is not an error.
 | AMD GPU, `gfx` architecture | `rocminfo`, `rocm-smi` |
 | CUDA, ROCm versions | `nvcc --version`, `/opt/rocm/.info/version`, `hipcc --version` |
 | Compilers | `gcc`/`gfortran`, `icx`/`ifx`, `nvc`/`nvfortran`, Cray wrappers `cc`/`CC`/`ftn`: path and version |
-| MPI | `mpicc -show` / `--showme`, `mpirun --version`: Open MPI, MPICH, Intel MPI, Cray MPICH |
+| MPI | `mpicc -show` / `--showme` / `-v`, `mpirun --version`, `mpichversion`, `ompi_info`: Open MPI, MPICH, Intel MPI, Cray MPICH; `srun --mpi=list` for the PMIx/PMI2 support of Slurm |
 | Maths libraries | `MKLROOT`, Cray `libsci`, `pkg-config` and library paths for OpenBLAS, ScaLAPACK, FFTW, libxc, HDF5 |
 | Module system | `LMOD_CMD`, `MODULESHOME`; `module -t avail` for names (e.g. a site VASP) |
-| Container runtimes | `apptainer`, `singularity`, `docker`, `podman`: version, and whether `--fakeroot` builds are allowed |
-| Scheduler | `sbatch`, `sinfo`: Slurm version and partitions |
-| Python | version of the Python that will run the build |
+| Container runtimes | `apptainer`, `singularity`, `docker`, `podman`: version. Whether `--fakeroot` works cannot be read (Apptainer ≥ 1.1 can do it without an `/etc/subuid` entry): it is a profile value, set by the preset or the user, and checked by the first build |
+| Scheduler | `sbatch`, `sinfo`: Slurm version, partitions and their GPUs (GRES) |
+| Python | version of the system Python (informative: ConvInstallerPy brings its own) |
+| Temporary space | `TMPDIR`, whether `/tmp` is writable, its size |
 
 ## Where values come from
 
@@ -56,10 +76,36 @@ When detection and the preset disagree (e.g. the preset says `gfx90a`, the
 login node has no GPU), the conflict is reported and the preset value is kept
 for `[target]`, the detected value for `[host]`.
 
+A preset value nobody has checked on the machine yet is marked
+**unverified** in `[sources]` (e.g. `"preset:aicloud, unverified"`), and
+generating lists the unverified values the build depends on. The first
+successful build there is the check.
+
 Every value records its source, so the file can be read without guessing.
 TOML comments are lost when a file is read and written again, so the sources
 are data: a `[sources]` table mirrors the keys that did not come from the
 defaults.
+
+## Privileges and fallback
+
+Two inputs of `[host]`, set by the user (never detected):
+
+- `admin_privileges` (default `false`): the user may install system packages
+  on this machine (`apt`, `dnf`, ...).
+- `fallback_to_container` (default `true`): when a native build fails, build
+  the container instead.
+
+Their effect on the backend is in
+[Recipes and backends](recipes-and-backends.qmd#privileges).
+
+## Target GPU
+
+Kokkos (LAMMPS) compiles for one GPU architecture per build, and a cluster
+can have several (AI Cloud: V100, T4, A100, A40, A10, L4, L40S). The profile's
+`[target.gpu]` names one; another GPU type is another build, with its own
+build folder. Defaults of the presets: AI Cloud **L40S** (compute capability
+8.9, Kokkos `ADA89`), BioCloud **A10** (8.6, `AMPERE86`), LUMI **MI250X**
+(`gfx90a`, `VEGA90A`).
 
 ## Example: LUMI (abridged)
 
@@ -70,6 +116,8 @@ name = "lumi"
 [host]
 os = "sles-15.5"
 arch = "x86_64"
+admin_privileges = false
+fallback_to_container = true
 module_system = "lmod"
 container_runtime = "singularity"
 fakeroot = false

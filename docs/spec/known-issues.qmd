@@ -37,11 +37,20 @@ From builds already done by hand:
 | No CuPy wheel for ROCm 6.4 | build CuPy from source with `CUPY_INSTALL_USE_HIP=1` |
 | Debian/Ubuntu `pip` cannot be uninstalled in an image | `pip install --ignore-installed --upgrade pip` |
 
-Two related fixes are general rules of the recipes, not known issues, because
-they are always right:
+Some fixes are general rules of the recipes, not known issues, because they
+are always right:
 
 - The GPU architecture is always passed explicitly (`GPU_TARGETS`,
   `Kokkos_ARCH_*`, `CMAKE_CUDA_ARCHITECTURES`): the build node often has no
   GPU, and the build systems then guess a wrong default.
 - Codes are built from release tags, never from a development branch
   (LAMMPS `develop` can carry a version date `import lammps` rejects).
+- A CUDA build links against the `libcuda.so` stub of the CUDA toolkit
+  (`-rpath-link` only, never in the run-time environment): the build node
+  has no driver, and the real one comes with `exec --nv`.
+- Container tests set `HOME` to a folder under `/tmp`: Python packages
+  (CuPy, cuEquivariance) write caches in `$HOME` at import, and the image is
+  read-only.
+- Container builds use a build-time `TMPDIR` inside the image and an
+  `APPTAINER_TMPDIR`/`APPTAINER_CACHEDIR` in the submit folder: node `/tmp`
+  may be missing, small or not writable.
