@@ -6,6 +6,11 @@ website:
   sidebar:
     contents:
       - index.qmd
+      - section: "Specification"
+        contents:
+          - spec/machine-profile.qmd
+          - spec/known-issues.qmd
+          - spec/recipes-and-backends.qmd
       - section: "Validation"
         contents: validation/*.qmd
 

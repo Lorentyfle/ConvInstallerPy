@@ -2,8 +2,109 @@
 title: "ConvInstallerPy"
 ---
 
-What the package is for, and the theory it implements: the working equations,
-the units, and the limits and invariants the code must satisfy.
+ConvInstallerPy installs scientific codes that are hard to build, on any
+machine: a laptop, a workstation, or an HPC cluster it has never seen before.
+The first version covers **VASP**, **LAMMPS** (with machine-learned force
+fields: MACE, Allegro, NequIP) and **CONQUEST**.
 
-This site is shared context for you and the agent. Write the spec here before
-the code exists, and add a validation document for each piece of physics.
+This site is the specification. It is written before the code, and the code
+must follow it; when the two disagree, the spec is fixed first.
+
+## Scope of version 1
+
+In scope:
+
+- Find out what a machine has, and write it to a **machine profile** the user
+  checks and edits ([Machine profile](spec/machine-profile.qmd)).
+- Apply fixes for **known issues** of specific software versions
+  automatically, and visibly ([Known issues](spec/known-issues.qmd)).
+- Write a **build recipe** for one code and one **backend**, plus a Slurm job
+  to run the build ([Recipes and backends](spec/recipes-and-backends.qmd)).
+  Backends: Apptainer `.def`, Dockerfile, native build, and a container
+  stacked on an HPC site image (e.g. LUMI `ccpe`).
+- Run the build on request: locally, or by submitting the Slurm job.
+- A Python API and a command line interface (`convinstaller`).
+
+Later versions (not designed yet, see [Later work](#later-work)):
+
+- Launcher classes `vasp()`, `lammps()`, `conquest()` that write inputs and
+  read outputs.
+- A library of input keywords with their documentation, offline and online,
+  shown by the editor when hovering a keyword.
+
+## Principles
+
+1. **No machine in the code.** The Python code never names a machine
+   (`if machine == "lumi"` is forbidden). Everything specific to a machine is
+   a value of its profile; everything specific to a software version is a
+   known-issue rule. A new machine needs a new profile, not new code.
+2. **Nothing hidden.** Every value used in a build can be read in the profile
+   or in the generated files, with where it came from (detected, preset,
+   known issue, user).
+3. **Generate first, build on request.** Generating writes files and runs
+   nothing. Building is a separate, explicit step.
+4. **Correctness over speed.** A code is installed once; a slow, checked build
+   is better than a fast, wrong one. Each recipe ends with a test of the
+   installed code.
+5. **VASP is never downloaded.** Its source is licensed: the user gives the
+   path to a tarball they own, or ConvInstallerPy uses a VASP module of the
+   site. Images containing VASP must not be shared outside the licence.
+
+## Flow
+
+```
+            convinstaller detect                  user checks / edits
+machine  ───────────────────────▶  profile.toml  ◀──────────────────────
+                 ▲                      │
+     preset (lumi, aicloud, …)          │ + known-issue rules
+                                        ▼
+            convinstaller generate <code> --backend <backend>
+                                        │
+                                        ▼
+        build folder: recipe (.def / Dockerfile / build.sh), Slurm job,
+                      copy of the profile used, plan.json, README
+                                        │
+            convinstaller build <folder> [--run | --submit]
+                                        ▼
+                      installed code, then its test
+```
+
+## Milestones
+
+0. Package skeleton and this specification.
+1. Machine detection, profile format, presets (LUMI, AAU AI Cloud, BioCloud),
+   known-issue rules.
+2. LAMMPS: CPU, then GPU with Kokkos (CUDA, HIP), then the ML force field
+   plugins; all four backends.
+3. CONQUEST.
+4. VASP: from a tarball, or from a site module.
+5. Build runner and command line interface.
+
+## Testing
+
+The development machine has no GPU, no VASP source and no HPC, so:
+
+- **Unit tests** check detection and profile logic on recorded command
+  outputs (e.g. the output of `nvidia-smi` on AI Cloud), never on the
+  development machine itself.
+- **Snapshot tests** compare the generated recipes for each preset with
+  reference files kept in `tests/`; a change in a generated recipe must be a
+  deliberate change of its reference.
+- **Validation documents** in `docs/validation/`, one per code, describe a
+  build and a short run on a real machine. Their HPC parts are not executed
+  when the site renders (`eval: false`); the results obtained on the machine
+  are pasted in, with the date, machine, profile and versions.
+
+## Later work
+
+Recorded here so version 1 does not close doors; to be specified before any
+code is written.
+
+- **Launchers.** Whether `vasp()`, `lammps()` and `conquest()` build on ASE
+  (and pymatgen for parsing) or are standalone is open.
+- **Keyword documentation.** An offline snapshot shipped with the package,
+  and an online update from the official documentation of each code. The
+  online update must check that the site is the genuine one (pinned domains,
+  TLS certificate validation, and a review of changes before a new snapshot
+  replaces the old one) so a compromised site cannot inject content.
+  Hovering in VS Code would come from generated type stubs or docstrings.

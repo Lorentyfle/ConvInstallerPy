@@ -1,0 +1,125 @@
+---
+title: "Machine profile"
+---
+
+A machine profile is a TOML file that says everything a build needs to know
+about a machine. Recipes read only the profile: they never look at the
+machine themselves, and never name one.
+
+## Build host and run target
+
+On many clusters the build runs where the code will not: LUMI login nodes have
+no GPU, but the code must run on MI250X GPUs. The profile therefore has two
+parts:
+
+- **`[host]`**: where the build runs (compilers, MPI, libraries, container
+  runtime, module system). Mostly detected.
+- **`[target]`**: where the code runs (CPU, GPU vendor and architecture).
+  Detected when the build host is a compute node, otherwise taken from a
+  preset or written by the user.
+
+## What detection looks for
+
+Detection only reads: it runs the commands below with a timeout and never
+loads modules or changes the environment. A command that is missing or fails
+leaves its fields empty; it is not an error.
+
+| Field | How it is found |
+|---|---|
+| OS, architecture | `platform`, `/etc/os-release` |
+| CPU vendor, model, vector flags (AVX2, AVX-512) | `/proc/cpuinfo`, `lscpu` |
+| NVIDIA GPU, compute capability, driver | `nvidia-smi --query-gpu=name,compute_cap,driver_version --format=csv` |
+| AMD GPU, `gfx` architecture | `rocminfo`, `rocm-smi` |
+| CUDA, ROCm versions | `nvcc --version`, `/opt/rocm/.info/version`, `hipcc --version` |
+| Compilers | `gcc`/`gfortran`, `icx`/`ifx`, `nvc`/`nvfortran`, Cray wrappers `cc`/`CC`/`ftn`: path and version |
+| MPI | `mpicc -show` / `--showme`, `mpirun --version`: Open MPI, MPICH, Intel MPI, Cray MPICH |
+| Maths libraries | `MKLROOT`, Cray `libsci`, `pkg-config` and library paths for OpenBLAS, ScaLAPACK, FFTW, libxc, HDF5 |
+| Module system | `LMOD_CMD`, `MODULESHOME`; `module -t avail` for names (e.g. a site VASP) |
+| Container runtimes | `apptainer`, `singularity`, `docker`, `podman`: version, and whether `--fakeroot` builds are allowed |
+| Scheduler | `sbatch`, `sinfo`: Slurm version and partitions |
+| Python | version of the Python that will run the build |
+
+## Where values come from
+
+A profile is assembled in this order, later sources overriding earlier ones:
+
+1. **Defaults** of the package (e.g. `make -j` uses the CPUs Slurm gives).
+2. **Preset** of a known machine, if one is chosen (`lumi`, `aicloud`,
+   `biocloud`).
+3. **Detection.**
+4. **Known-issue rules** matching the detected versions
+   ([Known issues](known-issues.qmd)).
+5. **The user**, who edits the written file. What is in the file is what is
+   built: generating never re-detects.
+
+When detection and the preset disagree (e.g. the preset says `gfx90a`, the
+login node has no GPU), the conflict is reported and the preset value is kept
+for `[target]`, the detected value for `[host]`.
+
+Every value records its source, so the file can be read without guessing.
+TOML comments are lost when a file is read and written again, so the sources
+are data: a `[sources]` table mirrors the keys that did not come from the
+defaults.
+
+## Example: LUMI (abridged)
+
+```toml
+schema_version = 1
+name = "lumi"
+
+[host]
+os = "sles-15.5"
+arch = "x86_64"
+module_system = "lmod"
+container_runtime = "singularity"
+fakeroot = false
+tmpdir = ""                      # empty: use the system default
+
+[host.compilers]
+family = "cray-gnu"
+cc = "cc"
+cxx = "CC"
+fc = "ftn"
+modules = ["CrayEnv", "buildtools", "PrgEnv-gnu"]
+
+[host.mpi]
+flavour = "cray-mpich"
+
+[host.maths]
+blas = "cray-libsci"
+scalapack = "cray-libsci"
+fftw = "cray-fftw"
+
+[target.gpu]
+vendor = "amd"                   # amd | nvidia | none
+arch = "gfx90a"                  # MI250X
+runtime_version = "6.4.2"        # ROCm
+
+[build]
+linker = "bfd"
+parallel_jobs = "slurm"          # use the CPUs given by --cpus-per-task
+
+[container]
+stack_on = "/appl/local/containers/sif-images/..."   # site image for the stacked backend
+bind_dirs = ["/scratch", "/project"]
+
+[scheduler]
+kind = "slurm"
+account = "project_<id>"
+partition_cpu = "small"
+partition_gpu = "small-g"
+
+[sources]
+"build.linker" = "known-issue:rocm-6.4.2-lld-segfault"
+"target.gpu.arch" = "preset:lumi"
+```
+
+The exact schema is fixed in milestone 1 and checked when a profile is read:
+an unknown key or a wrong type is an error, not a silent default.
+
+## Presets
+
+Presets ship with the package for LUMI, AAU AI Cloud and BioCloud. They hold
+what cannot be detected from a login node (target GPU, account, bind
+directories, site image to stack on). They are data files, not code, and a
+user can add their own.

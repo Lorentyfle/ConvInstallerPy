@@ -1,0 +1,101 @@
+---
+title: "Recipes and backends"
+---
+
+A build is one **code** (what to build) times one **backend** (how and where
+to build it). Both read the machine profile; neither names a machine.
+
+## Code recipes
+
+A code recipe turns the profile and the user's choices (version, options) into
+a **build plan**: a backend-neutral description of the build.
+
+| Part of the plan | Example (LAMMPS) |
+|---|---|
+| Source | git tag `stable_30Sep2026` of `github.com/lammps/lammps` |
+| Requirements from the profile | C++ compiler, MPI (optional), GPU toolkit if a GPU build |
+| System packages (containers) | `cmake`, `git`, `python3-dev`, ... |
+| Modules to load (native, stacked) | from `host.compilers.modules` |
+| Environment | `CC`, `CXX`, `FC`, `TMPDIR`, ... |
+| Steps | ordered shell steps: fetch, patch, configure, compile, install |
+| Test | a command that must succeed on the installed code |
+
+The plan is written next to the recipe as `plan.json`, so what will be built
+can be read without reading templates.
+
+### LAMMPS
+
+- Version: a release tag chosen by the user; the default is the latest stable
+  tag the package has been validated with.
+- Build: CMake. Options: MPI on/off, OpenMP, GPU through Kokkos (CUDA for
+  NVIDIA, HIP for AMD, architecture from `target.gpu.arch`).
+- ML force fields are **plugins**. A plugin declares: the LAMMPS packages and
+  CMake flags it needs, source patches to apply before CMake, Python packages
+  to install, and what it is compatible with (GPU vendors, Kokkos required or
+  not, LAMMPS versions). Version 1 ships:
+  - `mace-mliap`: `PKG_ML-IAP`, `MLIAP_ENABLE_PYTHON`, `PKG_PYTHON`, shared
+    library, `mace-torch`, and CuPy when Kokkos runs on a GPU.
+  - `allegro` and `nequip`: the `pair_nequip_allegro` patch and libtorch.
+    Which GPU vendors are supported is checked in milestone 2.
+- Test: `lmp -h` lists the requested packages; with Python, `import lammps`
+  works; for each plugin, a tiny run with a test model.
+
+### CONQUEST
+
+- Source: a release tag of `github.com/OrderNChemistry/conquest_release`.
+- Build: `make` with a `system.make` written from the profile (compilers, MPI,
+  BLAS, ScaLAPACK, FFTW, libxc).
+- Test: the binary starts and a small example from the release runs.
+
+### VASP
+
+- Source, one of:
+  - a tarball the user owns, given by path and version (e.g. `6.4.3`); its
+    SHA-256 is recorded in the plan;
+  - a module of the site, found in `module -t avail` and confirmed by the
+    user: nothing is compiled, the build folder only records how to load it.
+- Build: `makefile.include` starting from the template of the VASP release
+  that matches the profile's toolchain (GNU, Intel, NVHPC, Cray), with paths
+  and flags from the profile. Targets: `std`, `gam`, `ncl`.
+- Test: each binary starts; a small example runs if the user gives one
+  (POTCARs are licensed too and never shipped).
+
+## Backends
+
+| Backend | Writes | Builds with |
+|---|---|---|
+| `apptainer` | `<code>.def` (`Bootstrap: docker`, `%setup`, `%post`, `%environment`, `%test`) | `apptainer build` (`--fakeroot` if the profile allows it) |
+| `docker` | `Dockerfile` | `docker build`; convertible to `.sif` |
+| `native` | `build.sh` installing into a prefix, and an environment script (and a module file if the host has a module system) | `bash build.sh` |
+| `stacked` | `.def` with `Bootstrap: localimage` from the site image in `container.stack_on` | the site's build procedure (e.g. LUMI `ccpe-extensions`) |
+
+Each backend has one Jinja2 template per file type; the build plan fills it.
+The container backends create the profile's `container.bind_dirs` in
+`%setup`, set `TMPDIR` when `host.tmpdir` is set, and copy the VASP tarball in
+with `%files` (never into a public image).
+
+## Build folder
+
+`convinstaller generate` writes one folder per build:
+
+```
+<out>/<code>-<version>-<backend>/
+  <recipe file>        .def, Dockerfile, or build.sh
+  build_job.sh         Slurm job running the build (when the host has Slurm)
+  profile.toml         copy of the profile used
+  plan.json            the build plan
+  README.md            what was generated, and the commands to build
+```
+
+The Slurm job follows the usual job file layout: `#!/usr/bin/bash -l`,
+`#SBATCH --output=%x_%j.out` and a distinct `--job-name`, `START_DATE` and
+`END_DATE` with `date`, `export OMP_NUM_THREADS=1`, commented variable
+sections, then the build command. Account and partitions come from the
+profile's `[scheduler]` table.
+
+## Running the build
+
+`convinstaller build <folder>` prints what it would do and stops. `--run`
+runs the build on this machine; `--submit` submits `build_job.sh` with
+`sbatch`. A build folder is never modified by building, so it stays a record
+of what was built.

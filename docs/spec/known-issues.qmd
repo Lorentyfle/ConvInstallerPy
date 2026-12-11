@@ -1,0 +1,47 @@
+---
+title: "Known issues"
+---
+
+Some build fixes belong to a version of a piece of software, not to a
+machine. ROCm 6.4.2's `ld.lld` crashes when linking `liblammps.so`: that is
+true on LUMI and on any other machine with that ROCm. Such fixes are
+**known-issue rules**, kept as data files in the package.
+
+## A rule
+
+```toml
+[[rule]]
+id = "rocm-6.4.2-lld-segfault"
+when = { "target.gpu.vendor" = "amd", "target.gpu.runtime_version" = "==6.4.2" }
+codes = ["lammps"]
+set = { "build.linker" = "bfd" }
+reason = "ld.lld of ROCm 6.4.2 segfaults (addOrphanSections) when linking liblammps.so."
+seen_on = "LUMI, 2026-10"
+```
+
+- `when` compares profile values; versions use the usual specifier syntax
+  (`==6.4.2`, `>=6,<6.5`).
+- `set` writes profile values; the profile's `[sources]` table then names the
+  rule.
+- A rule never overrides a value the user set. If the user removes a value a
+  rule set, the next `generate` warns but builds what the profile says.
+
+## First rules
+
+From builds already done by hand:
+
+| Rule | Fix |
+|---|---|
+| ROCm 6.4.2 `ld.lld` segfault on `liblammps.so` | link with GNU `ld` (`-fuse-ld=bfd`) |
+| ROCm in the image has no `rocprim` CMake files | `Kokkos_ENABLE_ROCTHRUST=OFF` |
+| No CuPy wheel for ROCm 6.4 | build CuPy from source with `CUPY_INSTALL_USE_HIP=1` |
+| Debian/Ubuntu `pip` cannot be uninstalled in an image | `pip install --ignore-installed --upgrade pip` |
+
+Two related fixes are general rules of the recipes, not known issues, because
+they are always right:
+
+- The GPU architecture is always passed explicitly (`GPU_TARGETS`,
+  `Kokkos_ARCH_*`, `CMAKE_CUDA_ARCHITECTURES`): the build node often has no
+  GPU, and the build systems then guess a wrong default.
+- Codes are built from release tags, never from a development branch
+  (LAMMPS `develop` can carry a version date `import lammps` rejects).
