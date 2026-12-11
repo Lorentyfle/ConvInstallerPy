@@ -37,6 +37,7 @@ CLAUDE.md              instructions Claude Code reads at the start of every sess
 src/convinstallerpy/   the package
   machine/             probe script (collect_machine_info.sh), detection, profiles, presets
   build/               build plans, code recipes (codes/), templates, build folders
+  cli.py               the convinstaller command (probe-script, detect, generate)
 tests/                 pytest tests
   fixtures/machines/   probe outputs recorded on real machines (detection test inputs)
   fixtures/recipes/    reference copies of generated recipes (snapshot tests)

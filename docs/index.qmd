@@ -95,7 +95,9 @@ collect_machine_info.sh        bash, on the machine itself (login or compute nod
    to iterate on, the pipeline change is tested on Zeo++ first.
 3. CONQUEST.
 4. VASP: from a tarball, or from a site module.
-5. Build runner and command line interface.
+5. Build runner (`convinstaller build`). The commands `probe-script`,
+   `detect` and `generate` came with milestone 2, to test the Zeo++ builds
+   on the clusters.
 
 ## Testing
 

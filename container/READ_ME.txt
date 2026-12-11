@@ -13,5 +13,10 @@ apptainer build --fakeroot convinstallerpy.sif convinstallerpy.def
 # 3) Check:
 singularity exec convinstallerpy.sif python -c "import convinstallerpy; print(convinstallerpy.__version__)"
 
-# 4) Use (once the command line exists, milestone 5):
-singularity exec convinstallerpy.sif convinstaller detect --from aicloud_login.txt
+# 4) Use: probe on the host, then detect and generate in the container (writes into the current folder):
+singularity exec convinstallerpy.sif convinstaller probe-script
+bash collect_machine_info.sh > machine.txt
+singularity exec convinstallerpy.sif convinstaller detect --from machine.txt --preset biocloud
+#    check profile.toml (its [sources] table says where each value comes from), then:
+singularity exec convinstallerpy.sif convinstaller generate zeopp
+#    -> zeopp-0.3-<backend>/ with README.md; build with: cd zeopp-0.3-<backend> && sbatch build_job.sh

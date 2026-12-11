@@ -5,7 +5,7 @@ title: "Validation: machine detection"
 Detection is checked on probe outputs recorded on the real machines
 (`tests/fixtures/machines/`, recorded 2026-12-11 with the first version of the
 probe script). Each output is assembled with its machine's preset, as
-`convinstaller detect --from <output> --preset <name>` will do. The values
+`convinstaller detect --from <output> --preset <name>` does. The values
 checked below were read by hand in the recorded files; a wrong detection fails
 the render.
 
