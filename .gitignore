@@ -1,3 +1,6 @@
+# Folders.
+.machine_information/
+
 # Pixi
 .pixi/*
 !.pixi/config.toml
