@@ -36,8 +36,10 @@ pyproject.toml         package metadata, pixi environment and tasks, tool config
 CLAUDE.md              instructions Claude Code reads at the start of every session
 src/convinstallerpy/   the package
   machine/             probe script (collect_machine_info.sh), detection, profiles, presets
+  build/               build plans, code recipes (codes/), templates, build folders
 tests/                 pytest tests
   fixtures/machines/   probe outputs recorded on real machines (detection test inputs)
+  fixtures/recipes/    reference copies of generated recipes (snapshot tests)
 container/             Apptainer image of ConvInstallerPy itself (see container/READ_ME.txt)
 docs/                  Quarto site: spec, theory, validation documents
 ```

@@ -1,0 +1,18 @@
+{#- Shared by every backend: needs PREFIX, JOBS and WORK set before it. -#}
+echo "========== {{ plan.name }} {{ plan.version }}: sources =========="
+mkdir -p "$WORK" && cd "$WORK"
+curl -fsSL -o {{ plan.source.filename }} {{ plan.source.url }}
+# Pinned checksum: the build stops if the tarball is not the one validated.
+echo "{{ plan.source.sha256 }}  {{ plan.source.filename }}" | sha256sum -c -
+tar -xzf {{ plan.source.filename }}
+cd {{ plan.source.folder }}
+SRC="$(pwd)"
+export SRC
+{% for step in plan.steps + plan.checks %}
+
+echo "========== {{ step.title }} =========="
+{% for command in step.commands %}
+{{ command }}
+{% endfor %}
+cd "$SRC"
+{% endfor %}
