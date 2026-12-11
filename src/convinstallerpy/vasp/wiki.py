@@ -20,6 +20,11 @@ _VERSION: re.Pattern[str] = re.compile(
 """A version phrase: "available since VASP.6.4.0", "supported as of VASP
 6.3", "available from VASP 6.5.0 onwards"."""
 
+_CONDITION: re.Pattern[str] = re.compile(
+    r"(?:[<>]=?|[≤≥])\s*[+-]?[\d.]+|[+-]?[\d.]+\s*[<≤]=?x[<≤]=?\s*[+-]?[\d.]+|"
+)
+"""A numeric condition on a typed value: ">0", "≥ 0", "0≤x≤1", or none."""
+
 _TAG_NOTE: re.Pattern[str] = re.compile(
     r"(?:This (?:tag|feature)|Only (?:available|supported)|(?:available|supported))"
     r"[^:]*\.\s*$",
@@ -204,6 +209,9 @@ def parse_tagdef(wikitext: str) -> TagDefinition | None:
         if not token:
             continue
         token = html.unescape(token)
+        if token.count("[") > 1:
+            types.extend(_several_types(token))
+            continue
         match: re.Match[str] | None = re.fullmatch(
             r"([^\[]*)\[\s*([^\]]+?)\s*\](.*)", token
         )
@@ -211,7 +219,11 @@ def parse_tagdef(wikitext: str) -> TagDefinition | None:
             before: str = match.group(1).strip()
             after: str = match.group(3).strip()
             condition: str = f"{before}x{after}" if before else after
-            types.append(TagType(match.group(2).lower(), condition))
+            if not _CONDITION.fullmatch(condition):
+                condition = ""  # prose after the type, not a condition
+            types.append(
+                TagType(re.sub(r"\d+$", "", match.group(2).lower()), condition)
+            )
             continue
         names: list[str] = [token.split("(")[0].strip()]
         names += re.findall(r"\(or ([^)]+)\)", token)
@@ -222,6 +234,33 @@ def parse_tagdef(wikitext: str) -> TagDefinition | None:
         types=tuple(types), allowed=tuple(allowed), default=default
     )
     return definition
+
+
+def _several_types(token: str) -> list[TagType]:
+    """Types of a TAGDEF value written with several bracketed types.
+
+    "[integer][integer][integer]" is a list of integers; "[real] ( [real]
+    [real] )" is one real or a list (the parenthesised part is optional);
+    "[string] or [integer]" is either type.
+
+    Args:
+        token: One "¦"-separated part of the TAGDEF values.
+
+    Returns:
+        The types.
+    """
+    kinds: list[str] = [
+        re.sub(r"\d+$", "", kind.strip().lower())
+        for kind in re.findall(r"\[([^\]]+)\]", token)
+    ]
+    if " or " in token and len(set(kinds)) > 1:
+        return [TagType(kind) for kind in dict.fromkeys(kinds)]
+    kind: str = kinds[0]
+    if len(set(kinds)) > 1 or kind.endswith("array"):
+        return [TagType(kind) for kind in dict.fromkeys(kinds)]
+    if "(" in token:
+        return [TagType(kind), TagType(f"{kind} array")]
+    return [TagType(f"{kind} array")]
 
 
 def def_default(wikitext: str) -> str:

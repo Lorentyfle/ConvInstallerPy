@@ -217,7 +217,7 @@ class Incar:
     ropt: list[float] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: real array (, one entry for each species on the {{FILE|POTCAR}} file)
+    Type: real array
     Default: -5E-4 if LREAL=Auto and PREC=Normal; -5E-4 if LREAL=Auto and
     PREC=Single or SingleN; -2.5E-4 if LREAL=Auto and PREC=Accurate; -0.01 if
     LREAL=Auto and PREC=Low; -0.002 if LREAL=Auto and PREC=Medium; -4E-4 if
@@ -564,10 +564,10 @@ class Incar:
     https://vasp.at/wiki/index.php/LFOCKAEDFT (revision 37847)
     """
 
-    libxc1: str | None = None
+    libxc1: int | str | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: string (or [integer])
+    Type: string, integer
     Since VASP 6.3.0
 
     Block: Hybrid functionals
@@ -583,10 +583,10 @@ class Incar:
     https://vasp.at/wiki/index.php/LIBXC1_Pn (revision 34552)
     """
 
-    libxc2: str | None = None
+    libxc2: int | str | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: string (or [integer])
+    Type: string, integer
 
     Block: Hybrid functionals
     https://vasp.at/wiki/index.php/LIBXC2 (revision 34550)
@@ -1132,10 +1132,10 @@ class Incar:
     https://vasp.at/wiki/index.php/LVDW_EWALD (revision 24156)
     """
 
-    lvdw_onecell: bool | None = None
+    lvdw_onecell: list[bool] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: logical ([logical][logical])
+    Type: logical array
     Default: .FALSE. .FALSE. .FALSE.
 
     Block: Van der Waals
@@ -1404,10 +1404,10 @@ class Incar:
     https://vasp.at/wiki/index.php/SAXIS (revision 36604)
     """
 
-    bext: float | None = None
+    bext: float | list[float] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: real (( [real] [real] ))
+    Type: real, real array
     Default: 0.0 if ISPIN=2; 3*0.0 if LNONCOLLINEAR=.TRUE.; N/A else
 
     Block: Magnetism and spin-orbit
@@ -2354,11 +2354,11 @@ class Incar:
     https://vasp.at/wiki/index.php/MAXDIS (revision 38251)
     """
 
-    random_seed: int | None = None
+    random_seed: list[int] | None = None
     """Seed of the random-number generator (initial velocities, stochastic
     thermostats).
 
-    Type: integer ([integer][integer])
+    Type: integer array
     Default: based on the system clock
 
     Block: Molecular dynamics
@@ -2395,10 +2395,10 @@ class Incar:
     https://vasp.at/wiki/index.php/KBLOCK (revision 24216)
     """
 
-    lattice_constraints: bool | None = None
+    lattice_constraints: list[bool] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: logical ([logical][logical])
+    Type: logical array
 
     Block: Molecular dynamics
     https://vasp.at/wiki/index.php/LATTICE_CONSTRAINTS (revision 28162)
@@ -2535,7 +2535,7 @@ class Incar:
     nhc_ns: int | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: integer (1)
+    Type: integer
     Values: 3, 7
     Default: 1
 
@@ -5036,20 +5036,20 @@ class Incar:
     https://vasp.at/wiki/index.php/ICORELEVEL (revision 31344)
     """
 
-    cutoff_mu: float | None = None
+    cutoff_mu: float | list[float] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: real (( [real] ))
+    Type: real, real array
     Default: 0.8 * Fermi level of a system with NUM_WANN orbitals occupied
 
     Block: Wannier functions
     https://vasp.at/wiki/index.php/CUTOFF_MU (revision 32845)
     """
 
-    cutoff_sigma: float | None = None
+    cutoff_sigma: float | list[float] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: real (( [real] ))
+    Type: real, real array
     Default: 0.1
 
     Block: Wannier functions
@@ -5576,10 +5576,10 @@ class Incar:
     https://vasp.at/wiki/index.php/IEPSILON (revision 15949)
     """
 
-    kpoint_bse: int | None = None
+    kpoint_bse: int | list[int] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: integer ((optionally [integer],[integer],[integer]))
+    Type: integer, integer array
 
     Block: BSE and optical spectra
     https://vasp.at/wiki/index.php/KPOINT_BSE (revision 36381)
@@ -5996,10 +5996,10 @@ class Incar:
     https://vasp.at/wiki/index.php/LWAVEH5 (revision 37115)
     """
 
-    eint: Value | None = None
+    eint: float | list[float] | None = None
     """Not reviewed yet: see the wiki page.
 
-    Type: real1, real1 ([real2])
+    Type: real array, real
     Default: not set
 
     Block: Charge density and output files

@@ -143,3 +143,31 @@ def test_refresh_keeps_the_review() -> None:
     )
     assert tag.types == ["real"]
     assert tag.url == "https://vasp.at/wiki/index.php/ENCUT"
+
+
+def test_tagdef_several_types() -> None:
+    three: TagDefinition | None = parse_tagdef(
+        "{{TAGDEF|RANDOM_SEED|[integer][integer][integer]|from the clock}}"
+    )
+    assert three is not None
+    assert three.types == (TagType("integer array"),)
+    optional: TagDefinition | None = parse_tagdef(
+        "{{TAGDEF|BEXT|[real] ( [real] [real] )}}"
+    )
+    assert optional is not None
+    assert optional.types == (TagType("real"), TagType("real array"))
+    either: TagDefinition | None = parse_tagdef(
+        "{{TAGDEF|LIBXC1|[string] or [integer]}}"
+    )
+    assert either is not None
+    assert either.types == (TagType("string"), TagType("integer"))
+    numbered: TagDefinition | None = parse_tagdef(
+        "{{TAGDEF|EINT| [real1] [real2] {{!}} [real1]}}"
+    )
+    assert numbered is not None
+    assert numbered.types == (TagType("real array"), TagType("real"))
+    prose: TagDefinition | None = parse_tagdef(
+        "{{TAGDEF|ROPT|[real array], one entry for each species}}"
+    )
+    assert prose is not None
+    assert prose.types == (TagType("real array"),)

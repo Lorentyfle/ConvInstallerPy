@@ -166,7 +166,6 @@ revision = 37846
 
 [tags.ROPT]
 types = ["real array"]
-condition = ", one entry for each species on the {{FILE|POTCAR}} file"
 default = "-5E-4 if LREAL=Auto and PREC=Normal; -5E-4 if LREAL=Auto and PREC=Single or SingleN; -2.5E-4 if LREAL=Auto and PREC=Accurate; -0.01 if LREAL=Auto and PREC=Low; -0.002 if LREAL=Auto and PREC=Medium; -4E-4 if LREAL=Auto and PREC=High"
 wiki_categories = ["Projector-augmented-wave method"]
 url = "https://vasp.at/wiki/index.php/ROPT"
@@ -417,8 +416,7 @@ url = "https://vasp.at/wiki/index.php/LFOCKAEDFT"
 revision = 37847
 
 [tags.LIBXC1]
-types = ["string"]
-condition = "or [integer]"
+types = ["string", "integer"]
 since = "6.3.0"
 wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
 url = "https://vasp.at/wiki/index.php/LIBXC1"
@@ -431,8 +429,7 @@ url = "https://vasp.at/wiki/index.php/LIBXC1_Pn"
 revision = 34552
 
 [tags.LIBXC2]
-types = ["string"]
-condition = "or [integer]"
+types = ["string", "integer"]
 wiki_categories = ["Exchange-correlation functionals", "Hybrid functionals"]
 url = "https://vasp.at/wiki/index.php/LIBXC2"
 revision = 34550
@@ -835,8 +832,7 @@ url = "https://vasp.at/wiki/index.php/LVDW_EWALD"
 revision = 24156
 
 [tags.LVDW_ONECELL]
-types = ["logical"]
-condition = "[logical][logical]"
+types = ["logical array"]
 default = ".FALSE. .FALSE. .FALSE."
 wiki_categories = ["Van der Waals functionals"]
 url = "https://vasp.at/wiki/index.php/LVDW_ONECELL"
@@ -1034,8 +1030,7 @@ summary = "Spin quantisation axis (Cartesian) of noncollinear and spin-orbit run
 batch = 1
 
 [tags.BEXT]
-types = ["real"]
-condition = "( [real] [real] )"
+types = ["real", "real array"]
 default = "0.0 if ISPIN=2; 3*0.0 if LNONCOLLINEAR=.TRUE.; N/A else"
 wiki_categories = ["Magnetism"]
 url = "https://vasp.at/wiki/index.php/BEXT"
@@ -1787,8 +1782,7 @@ summary = "Largest move (Angstrom) of an atom between two steps before the charg
 batch = 1
 
 [tags.RANDOM_SEED]
-types = ["integer"]
-condition = "[integer][integer]"
+types = ["integer array"]
 default = "based on the system clock"
 wiki_categories = ["Molecular dynamics"]
 url = "https://vasp.at/wiki/index.php/RANDOM_SEED"
@@ -1819,8 +1813,7 @@ url = "https://vasp.at/wiki/index.php/KBLOCK"
 revision = 24216
 
 [tags.LATTICE_CONSTRAINTS]
-types = ["logical"]
-condition = "[logical][logical]"
+types = ["logical array"]
 wiki_categories = ["Molecular dynamics", "Symmetry"]
 url = "https://vasp.at/wiki/index.php/LATTICE_CONSTRAINTS"
 revision = 28162
@@ -1920,7 +1913,6 @@ revision = 32339
 
 [tags.NHC_NS]
 types = ["integer"]
-condition = "1"
 allowed = [["3"], ["7"]]
 default = "1"
 wiki_categories = ["Thermostats"]
@@ -3742,16 +3734,14 @@ url = "https://vasp.at/wiki/index.php/ICORELEVEL"
 revision = 31344
 
 [tags.CUTOFF_MU]
-types = ["real"]
-condition = "( [real] )"
+types = ["real", "real array"]
 default = "0.8 * Fermi level of a system with NUM_WANN orbitals occupied"
 wiki_categories = ["Wannier functions"]
 url = "https://vasp.at/wiki/index.php/CUTOFF_MU"
 revision = 32845
 
 [tags.CUTOFF_SIGMA]
-types = ["real"]
-condition = "( [real] )"
+types = ["real", "real array"]
 default = "0.1"
 wiki_categories = ["Wannier functions"]
 url = "https://vasp.at/wiki/index.php/CUTOFF_SIGMA"
@@ -4118,8 +4108,7 @@ url = "https://vasp.at/wiki/index.php/IEPSILON"
 revision = 15949
 
 [tags.KPOINT_BSE]
-types = ["integer"]
-condition = "(optionally [integer],[integer],[integer])"
+types = ["integer", "integer array"]
 wiki_categories = ["Bethe-Salpeter equations", "Many-body perturbation theory"]
 url = "https://vasp.at/wiki/index.php/KPOINT_BSE"
 revision = 36381
@@ -4448,8 +4437,7 @@ summary = "Write the wavefunctions to vaspwave.h5 at the end (HDF5 build of VASP
 batch = 1
 
 [tags.EINT]
-types = ["real1", "real1"]
-condition = "[real2]"
+types = ["real array", "real"]
 default = "not set"
 wiki_categories = ["Charge density"]
 url = "https://vasp.at/wiki/index.php/EINT"
