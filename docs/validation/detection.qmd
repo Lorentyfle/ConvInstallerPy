@@ -1,0 +1,110 @@
+---
+title: "Validation: machine detection"
+---
+
+Detection is checked on probe outputs recorded on the real machines
+(`tests/fixtures/machines/`, recorded 2026-12-11 with the first version of the
+probe script). Each output is assembled with its machine's preset, as
+`convinstaller detect --from <output> --preset <name>` will do. The values
+checked below were read by hand in the recorded files; a wrong detection fails
+the render.
+
+```{python}
+from pathlib import Path
+
+from convinstallerpy.machine.assemble import Assembly, assemble_profile
+from convinstallerpy.machine.profile import Profile, profile_to_dict
+
+MACHINES = Path("../../tests/fixtures/machines")
+CASES = {
+    "aicloud_login": "aicloud",
+    "biocloud_login": "biocloud",
+    "biocloud_node02": "biocloud",
+}
+assemblies: dict[str, Assembly] = {
+    stem: assemble_profile(
+        probe_text=(MACHINES / f"{stem}.txt").read_text(), preset=preset
+    )
+    for stem, preset in CASES.items()
+}
+
+
+def summary(profile: Profile) -> dict[str, str]:
+    host = profile.host
+    return {
+        "OS": f"{host.os_id} {host.os_version}",
+        "CPU": f"{host.cpu_model} ({host.cores} CPUs)",
+        "compilers": f"{host.compilers.family}: {', '.join(host.compilers.found)}",
+        "Fortran": host.compilers.fortran.command or "none",
+        "MPI": f"{host.mpi.flavour} {host.mpi.wrapper}".strip(),
+        "BLAS / LAPACK / ScaLAPACK": " / ".join(
+            value or "none"
+            for value in (host.maths.blas, host.maths.lapack, host.maths.scalapack)
+        ),
+        "cmake": host.tools.cmake or "none",
+        "apptainer": host.runtimes.apptainer or "none",
+        "fakeroot": host.runtimes.fakeroot,
+        "Slurm": f"{profile.scheduler.version}, MPI plugins "
+        f"{', '.join(host.mpi.slurm_plugins)}",
+        "target GPU": f"{profile.target.gpu.model} ({profile.target.gpu.arch})",
+    }
+
+
+```
+
+```{python}
+#| output: asis
+rows = {stem: summary(assembly.profile) for stem, assembly in assemblies.items()}
+fields = list(next(iter(rows.values())))
+print("| | " + " | ".join(f"`{stem}`" for stem in rows) + " |")
+print("|---|" + "---|" * len(rows))
+for name in fields:
+    print(f"| {name} | " + " | ".join(rows[stem][name] for stem in rows) + " |")
+```
+
+## Checks
+
+```{python}
+ai = assemblies["aicloud_login"].profile
+assert ai.host.tools.python == "3.8.10", "AI Cloud login Python"
+assert ai.host.runtimes.apptainer == "", "AI Cloud login has no apptainer"
+assert ai.host.tools.cmake == "", "missing cmake hidden behind '| head'"
+assert (ai.target.gpu.model, ai.target.gpu.arch) == ("L40S", "sm_89")
+
+bio = assemblies["biocloud_login"].profile
+assert bio.host.compilers.fortran.command == "", "no gfortran on the login node"
+assert bio.host.mpi.flavour == "unknown", "mpiexec.slurm wrapper"
+assert bio.host.runtimes.apptainer == "1.5.5"
+
+node02 = assemblies["biocloud_node02"].profile
+assert node02.host.compilers.fortran.version == "13.3.0", "gfortran on bio-node02"
+assert node02.host.cores == 192, "node CPUs, not the 2 of the Slurm job"
+
+for stem, assembly in assemblies.items():
+    assert assembly.conflicts == [], (stem, assembly.conflicts)
+print("all detection checks passed")
+```
+
+## What is still unverified
+
+Values that come from a preset and were never checked on the machine:
+
+```{python}
+for stem, assembly in assemblies.items():
+    print(f"{stem}: {assembly.unverified or 'none'}")
+```
+
+The AI Cloud compute nodes (GPU driver, apptainer, whether `--fakeroot`
+works) could not be probed yet; their first probe or build will settle them.
+
+## A full profile
+
+The profile written for the BioCloud build node, as the user will see it:
+
+```{python}
+import tomli_w
+
+data = profile_to_dict(assemblies["biocloud_node02"].profile)
+data["scheduler"]["partitions"] = data["scheduler"]["partitions"][:2]  # abridged
+print(tomli_w.dumps(data))
+```
