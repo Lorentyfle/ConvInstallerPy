@@ -117,7 +117,9 @@ MD run with a machine-learned force field gives, for example:
 The order follows a calculation: what it is, the Hamiltonian, the electronic
 ground state, the ions, the properties computed from the ground state,
 methods beyond DFT, then the technical settings that do not change the
-result. Within a block, tags keep the order in which they were given.
+result. Within a block, tags follow the order of the table (a typed `Incar`
+cannot know the order its arguments were given in); this also makes two
+INCARs easy to compare line by line.
 
 Counts are the tags each block would receive from the wiki categories alone
 (wiki of 2026-12-11, 614 INCAR tag pages), before your hand-picked tags are
@@ -175,8 +177,9 @@ Two of your tags do change the result although they sit in a technical block:
 ALGO and PREC. They stay where you put them unless you move them; ALGO would
 otherwise go to electronic minimization and PREC to PAW and POTCAR.
 
-Still to place by reading their pages: LTAU, MAXDIS, EWALD_CUTOFF (their only
-category is "INCAR tag").
+LTAU, MAXDIS and EWALD_CUTOFF, whose only category is "INCAR tag", were placed
+by reading their pages (exchange-correlation, molecular dynamics,
+electrostatics).
 
 ### How a tag gets its block
 
@@ -206,8 +209,9 @@ the network, and the online update reports a tag whose categories changed.
 The table is reviewed in batches of about 100 tags, each committed on its own
 with its tests:
 
-1. Batch 1: the tags of your blocks and of your INCARs, the common ones, and
-   the three still to place.
+1. Batch 1 (113 tags, done): the tags of your blocks and of your INCARs, the
+   common ones, and every tag placed by hand (LTAU, MAXDIS, EWALD_CUTOFF,
+   LSYNCH5, LWAVEH5, the `PLUGINS/…` tags).
 2. Following batches by block, most used first (electronic minimization,
    magnetism, van der Waals, hybrid, …), about six in all.
 
@@ -238,9 +242,11 @@ Tag pages carry notes with a level: `{{{NB|warning|…}}}`, `{{{NB|important|…
   Default: `"warn"`.
 - Infos are written in the provenance file and shown on hover; they are
   printed only with `notes = True` (default `False`).
-- A version is read from a note only when the note says it in a form the
-  parser knows ("as of VASP.x.y.z", "since VASP x.y"); another note stays a
-  plain warning. Each pattern has a test on a recorded note.
+- A tag's first version is read only where the page speaks of the tag
+  itself: the description line, or a one-sentence note such as "This tag is
+  only available as of VASP.6.4.0." Versions of single values ("ISIF = 8 is
+  only available as of VASP.6.4.1", options in tables) are not the tag's.
+  45 of the 614 tags state a version this way.
 - Combinations that no note states (one tag requiring another) go in a rules
   file of the same form as the [known-issue rules](known-issues.qmd), each
   with a link to the page saying so.
