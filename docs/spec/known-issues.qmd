@@ -23,6 +23,9 @@ seen_on = "LUMI, 2026-10"
   (`==6.4.2`, `>=6,<6.5`).
 - `set` writes profile values; the profile's `[sources]` table then names the
   rule.
+- `codes` lists the codes known to be affected. It is informative: rules are
+  applied when the profile is assembled, whatever code is built later, so a
+  fix is visible in the profile before any build.
 - A rule never overrides a value the user set. If the user removes a value a
   rule set, the next `generate` warns but builds what the profile says.
 
@@ -35,7 +38,8 @@ From builds already done by hand:
 | ROCm 6.4.2 `ld.lld` segfault on `liblammps.so` | link with GNU `ld` (`-fuse-ld=bfd`) |
 | ROCm in the image has no `rocprim` CMake files | `Kokkos_ENABLE_ROCTHRUST=OFF` |
 | No CuPy wheel for ROCm 6.4 | build CuPy from source with `CUPY_INSTALL_USE_HIP=1` |
-| Debian/Ubuntu `pip` cannot be uninstalled in an image | `pip install --ignore-installed --upgrade pip` |
+
+The rules live in `src/convinstallerpy/machine/known_issues.toml`.
 
 Some fixes are general rules of the recipes, not known issues, because they
 are always right:
@@ -48,6 +52,9 @@ are always right:
 - A CUDA build links against the `libcuda.so` stub of the CUDA toolkit
   (`-rpath-link` only, never in the run-time environment): the build node
   has no driver, and the real one comes with `exec --nv`.
+- Python packages in images go in a venv (`/opt/venv`): Debian/Ubuntu's
+  own `pip` cannot be upgraded in place, and `--break-system-packages` mixes
+  them with the system's.
 - Container tests set `HOME` to a folder under `/tmp`: Python packages
   (CuPy, cuEquivariance) write caches in `$HOME` at import, and the image is
   read-only.

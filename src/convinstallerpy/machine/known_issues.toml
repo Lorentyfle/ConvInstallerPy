@@ -1,0 +1,33 @@
+# Known issues: fixes that belong to a version of a piece of software, not to a
+# machine (docs/spec/known-issues.qmd). Each rule:
+#   id      unique name
+#   when    profile values the rule needs; a string starting with ==, !=, >=,
+#           <=, ~=, > or < is a version condition, anything else must be equal
+#   set     profile values the rule writes (never over a value the user set)
+#   codes   codes known to be affected (informative)
+#   reason  what goes wrong without the fix
+#   seen_on where and when it was met
+
+[[rule]]
+id = "rocm-6.4.2-lld-segfault"
+when = { "target.gpu.vendor" = "amd", "target.gpu.runtime_version" = "==6.4.2" }
+set = { "build.linker" = "bfd" }
+codes = ["lammps"]
+reason = "ld.lld of ROCm 6.4.2 segfaults (addOrphanSections) when linking liblammps.so."
+seen_on = "LUMI, 2026-10"
+
+[[rule]]
+id = "rocm-without-rocprim-cmake"
+when = { "target.gpu.vendor" = "amd", "host.rocprim_cmake" = "no" }
+set = { "build.kokkos_rocthrust" = false }
+codes = ["lammps"]
+reason = "Kokkos rocThrust needs the rocprim CMake files, missing from this ROCm (rocthrust-config fails)."
+seen_on = "LUMI ccpe image, ROCm 6.4.2, 2026-10"
+
+[[rule]]
+id = "rocm-6.4-no-cupy-wheel"
+when = { "target.gpu.vendor" = "amd", "target.gpu.runtime_version" = ">=6.4,<6.5" }
+set = { "build.cupy_from_source" = true }
+codes = ["lammps"]
+reason = "No CuPy wheel exists for ROCm 6.4: CuPy is compiled with CUPY_INSTALL_USE_HIP=1 (ML-IAP with Kokkos needs it)."
+seen_on = "LUMI, CuPy 13.5.1, 2026-10"
